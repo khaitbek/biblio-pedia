@@ -8,6 +8,7 @@ import { ImageKitProvider } from "@imagekit/next";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { SITE_NAME } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,8 +22,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "The Brain Bank",
-    template: "%s | The Brain Bank",
+    default: SITE_NAME,
+    template: `%s | ${SITE_NAME}`,
   },
   description:
     "Discover the favorite books of the world's most influential people. The more a book is mentioned, the higher it ranks.",

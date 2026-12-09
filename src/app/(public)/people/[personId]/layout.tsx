@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { User } from "@/core/domain/entities/user";
 import { PersonProfileShell } from "@/features/person-profile";
 import { getPersonById as getPerson } from "@/lib/queries";
+import { SITE_NAME } from "@/lib/site";
 
 type Props = {
   params: Promise<{ personId: User["id"] }>;
@@ -19,7 +20,7 @@ export async function generateMetadata({
   const person = result.value;
   const description =
     person.bio ||
-    `Explore ${person.name}'s books and book recommendations on The Brain Bank.`;
+    `Explore ${person.name}'s books and book recommendations on ${SITE_NAME}.`;
   const images = person.image
     ? [{ url: person.image, alt: person.name }]
     : undefined;

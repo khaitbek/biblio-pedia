@@ -5,11 +5,11 @@ import {
   ExplorePeople,
   loadPeopleSearchParams,
 } from "@/features/explore-people";
+import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "People",
-  description:
-    "Search and explore authors and influencers on The Brain Bank, and see which books they write and recommend.",
+  description: `Search and explore authors and influencers on ${SITE_NAME}, and see which books they write and recommend.`,
 };
 
 export default async function Page({
