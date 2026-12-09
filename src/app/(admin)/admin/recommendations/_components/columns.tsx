@@ -32,6 +32,7 @@ export const columns: ColumnDef<RecommendationWithEntities>[] = [
           href="/admin/books/[authorId]"
           as={`/admin/books/[authorId]/${author.id}`}
           imageUrl={author.image}
+          avatarFallback
         />
       );
     },

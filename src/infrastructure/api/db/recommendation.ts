@@ -1,7 +1,8 @@
 import { and, desc, eq } from "drizzle-orm";
 import type {
   FindByBookIdResult,
-  FindByInfluencerIdResult,
+  FindGivenByPersonIdResult,
+  FindReceivedByPersonIdResult,
   GetAllRecommendationsParams,
   RecommendationRepository,
 } from "@/core/application/ports/recommendation";
@@ -38,9 +39,9 @@ export class DrizzleRecommendationRepository
     );
   }
 
-  async findByInfluencerId(
-    influencerId: string,
-  ): Promise<Result<FindByInfluencerIdResult[], string>> {
+  async findGivenByPersonId(
+    personId: string,
+  ): Promise<Result<FindGivenByPersonIdResult[], string>> {
     return await ResultAsync.fromThrowable(async () => {
       const result = await db
         .select({
@@ -49,13 +50,42 @@ export class DrizzleRecommendationRepository
         })
         .from(recommendations)
         .innerJoin(books, eq(recommendations.bookId, books.id))
-        .where(eq(recommendations.authorId, influencerId));
+        .where(eq(recommendations.authorId, personId))
+        .orderBy(desc(recommendations.createdAt));
 
-      return result as unknown as FindByInfluencerIdResult[];
+      return result as unknown as FindGivenByPersonIdResult[];
     })().mapErr((err) =>
       err instanceof Error
         ? err.message
-        : `Failed to invoke findByInfluencerId: ${err}`,
+        : `Failed to invoke findGivenByPersonId: ${err}`,
+    );
+  }
+
+  async findReceivedByPersonId(
+    personId: string,
+  ): Promise<Result<FindReceivedByPersonIdResult[], string>> {
+    return await ResultAsync.fromThrowable(async () => {
+      const result = await db
+        .select({
+          recommendation: recommendations,
+          book: books,
+          recommender: {
+            id: users.id,
+            name: users.name,
+            image: users.image,
+          },
+        })
+        .from(recommendations)
+        .innerJoin(books, eq(recommendations.bookId, books.id))
+        .innerJoin(users, eq(recommendations.authorId, users.id))
+        .where(eq(books.authorId, personId))
+        .orderBy(desc(recommendations.createdAt));
+
+      return result as unknown as FindReceivedByPersonIdResult[];
+    })().mapErr((err) =>
+      err instanceof Error
+        ? err.message
+        : `Failed to invoke findReceivedByPersonId: ${err}`,
     );
   }
 

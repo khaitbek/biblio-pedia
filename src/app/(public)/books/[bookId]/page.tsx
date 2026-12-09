@@ -1,12 +1,9 @@
-import { bookRepository } from "@/composition";
-import type { Book } from "@/core/domain/entities/book";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { cache } from "react";
 import { Widget as BookDetailsWidget } from "@/components/widgets/books/ui/book-details";
 import { InfluencerMentionsWidget } from "@/components/widgets/books/ui/influencer-mentions";
-
-const getBook = cache((bookId: Book["id"]) => bookRepository.findById(bookId));
+import type { Book } from "@/core/domain/entities/book";
+import { getBookById as getBook } from "@/lib/queries";
 
 type Props = {
   params: Promise<{

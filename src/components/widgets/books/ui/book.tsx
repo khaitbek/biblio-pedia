@@ -8,6 +8,7 @@ import Image from "next/image";
 import Link, { type LinkProps } from "next/link";
 import type { ComponentPropsWithoutRef } from "react";
 import { EntityLink } from "../../entity-link";
+import { personHref } from "@/lib/routes";
 
 export function BookRoot({
   className,
@@ -112,9 +113,10 @@ export function BookAuthor({
       classNames={{
         root: cn("text-[17px] text-[#2b659b]/80", className),
       }}
-      href={`/authors/${props.author.id}`}
-      as={`/authors/${props.author.id}`}
+      href={personHref(props.author.id)}
+      as={personHref(props.author.id)}
       imageUrl={props.author.image}
+      avatarFallback
       title={props.author.name}
     />
   );

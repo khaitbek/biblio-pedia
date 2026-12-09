@@ -3,6 +3,7 @@ import { BookCover } from "./book";
 import { TypographyH2 } from "@/components/ui/typography";
 import Link from "next/link";
 import { EntityLink } from "../../entity-link";
+import { personHref } from "@/lib/routes";
 
 export function Widget({ book }: { book: Book }) {
   return (
@@ -23,9 +24,10 @@ export function Widget({ book }: { book: Book }) {
           <TypographyH2>{book.title}</TypographyH2>
         </div>
         <EntityLink
-          as={`/authors/${book.author.id}`}
-          href="/authors/[$authorId]"
+          as={personHref(book.author.id)}
+          href={personHref(book.author.id)}
           imageUrl={book.author.image}
+          avatarFallback
           title={book.author.name}
           classNames={{
             root: "my-4",

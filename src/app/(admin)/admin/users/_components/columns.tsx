@@ -21,6 +21,7 @@ export const columns: ColumnDef<User>[] = [
           as={`/admin/users/${user.id}`}
           href="/admin/users/[userId]"
           imageUrl={user.image}
+          avatarFallback
         />
       );
     },

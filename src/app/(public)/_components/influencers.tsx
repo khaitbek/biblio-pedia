@@ -1,12 +1,12 @@
 import { Grid } from "@/components/widgets/influencer/ui/grid";
 import type { InfluencerWithRecommendationCount } from "@/core/domain/entities/influencer";
 import type { Result } from "neverthrow";
-import Image from "next/image";
 import Link from "next/link";
 import { use } from "react";
 import { match } from "ts-pattern";
 import { Influencer } from "@/components/widgets/influencer";
 import { EntityLink } from "@/components/widgets/entity-link";
+import { personHref } from "@/lib/routes";
 
 export function Influencers({
   promise,
@@ -29,7 +29,7 @@ export function Influencers({
           <Grid>
             {influencers.map((influencer) => (
               <Influencer.Root className="flex flex-col" key={influencer.id}>
-                <Image
+                <Influencer.Image
                   className="h-full w-full object-cover rounded-lg"
                   width={300}
                   height={300}
@@ -38,8 +38,8 @@ export function Influencers({
                 />
                 <Influencer.Content>
                   <EntityLink
-                    href={`/influencers/${influencer.id}`}
-                    as={`/influencers/${influencer.id}`}
+                    href={personHref(influencer.id)}
+                    as={personHref(influencer.id)}
                     imageUrl={null}
                     title={influencer.name}
                   />

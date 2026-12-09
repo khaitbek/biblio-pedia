@@ -1,7 +1,8 @@
-import { cn } from "@/lib/utils";
 import Image from "next/image";
 import Link, { type LinkProps } from "next/link";
 import { match, P } from "ts-pattern";
+import { PersonInitials } from "@/components/widgets/person-avatar";
+import { cn } from "@/lib/utils";
 
 interface Props<RouteInferType> {
   imageUrl: string | null;
@@ -13,6 +14,11 @@ interface Props<RouteInferType> {
   };
   title: string;
   description?: string;
+  /**
+   * Show the title's initials when there's no image. Use it for people;
+   * leave it off where no avatar is wanted (e.g. book links).
+   */
+  avatarFallback?: boolean;
 }
 
 export function Root<RouteType>({
@@ -22,6 +28,7 @@ export function Root<RouteType>({
   title,
   description,
   classNames,
+  avatarFallback = false,
 }: Props<RouteType>) {
   return (
     <Link
@@ -39,7 +46,14 @@ export function Root<RouteType>({
             className="aspect-square rounded-full"
           />
         ))
-        .otherwise(() => null)}
+        .otherwise(() =>
+          avatarFallback ? (
+            <PersonInitials
+              name={title}
+              className="size-7.5 shrink-0 rounded-full"
+            />
+          ) : null,
+        )}
       <span
         className={cn(
           "underline text-blue-500 hover:underline text-ellipsis overflow-hidden",

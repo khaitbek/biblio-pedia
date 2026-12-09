@@ -28,6 +28,8 @@ export class UploadAuthorImageUseCase {
       id: authorId,
       update: {
         image: imageUploadResult.value.fileUrl,
+        // A newly uploaded photo replaces any credited third-party one.
+        imageCredit: null,
       },
     });
   }
