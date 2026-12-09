@@ -1,10 +1,11 @@
 import { TypographyH1 } from "@/components/ui/typography";
 import { SignInForm } from "@/features/sign-in";
 import type { Metadata } from "next";
+import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Sign In",
-  description: "Sign in to your Brain Bank account to manage your reading lists and recommendations.",
+  description: `Sign in to your ${SITE_NAME} account to manage your reading lists and recommendations.`,
 };
 
 export default function SignIn() {
