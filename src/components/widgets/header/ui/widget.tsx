@@ -8,6 +8,7 @@ export function Header() {
       <div className="container mx-auto flex items-center justify-between">
         <Link href="/">{SITE_NAME}</Link>
         <nav aria-label="Main" className="flex items-center gap-6">
+          <NavLink href="/books">Books</NavLink>
           <NavLink href="/people">People</NavLink>
         </nav>
       </div>

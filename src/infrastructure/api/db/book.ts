@@ -1,11 +1,32 @@
-import { Book } from "@/core/domain/entities/book";
-import { and, count, desc, eq, ilike, inArray } from "drizzle-orm";
-import { db } from ".";
+import type {
+  Book,
+  BookSort,
+  BookSummary,
+} from "@/core/domain/entities/book";
 import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  or,
+  type SQL,
+  sql,
+} from "drizzle-orm";
+import { db } from ".";
+import type {
   BookRepository,
   GetAllBooksQuery,
+  SearchBooksQuery,
 } from "../../../core/application/ports/book";
-import { books, categoriesToBooks } from "./schema";
+import {
+  books,
+  categoriesToBooks,
+  recommendations,
+  users,
+} from "./schema";
 import { Result, ResultAsync } from "neverthrow";
 import { PaginatedResponse } from "@/core/application/types/paginatinated-response";
 
@@ -206,4 +227,100 @@ export class DrizzleBookRepository implements BookRepository {
       },
     )();
   }
+
+  async search({
+    search,
+    categoryIds = [],
+    sort,
+    limit,
+    offset,
+  }: SearchBooksQuery): Promise<Result<BookSummary[], string>> {
+    return await ResultAsync.fromThrowable(
+      async () => {
+        const recommendationCount = sql<number>`(
+          select count(*) from ${recommendations}
+          where ${recommendations.bookId} = ${books.id}
+        )`.mapWith(Number);
+
+        const conditions: SQL[] = [];
+        if (search) {
+          const pattern = `%${escapeLike(search)}%`;
+          const match = or(
+            ilike(books.title, pattern),
+            ilike(users.name, pattern),
+          );
+          if (match) conditions.push(match);
+        }
+        if (categoryIds.length > 0) {
+          conditions.push(
+            inArray(
+              books.id,
+              db
+                .select({ bookId: categoriesToBooks.bookId })
+                .from(categoriesToBooks)
+                .where(inArray(categoriesToBooks.categoryId, [...categoryIds])),
+            ),
+          );
+        }
+
+        // Page through ids first: sorting by a subquery and filtering on the
+        // author's name are simpler here than in the relational query API.
+        const page = await db
+          .select({ id: books.id, recommendationCount })
+          .from(books)
+          .innerJoin(users, eq(books.authorId, users.id))
+          .where(and(...conditions))
+          .orderBy(...bookOrder(sort, recommendationCount))
+          .limit(limit)
+          .offset(offset);
+        if (page.length === 0) return [];
+
+        const rows = await db.query.books.findMany({
+          where: inArray(
+            books.id,
+            page.map((row) => row.id),
+          ),
+          with: {
+            author: true,
+            categories: { with: { category: true } },
+          },
+        });
+        const byId = new Map(rows.map((row) => [row.id, row]));
+
+        return page.flatMap(({ id, recommendationCount }) => {
+          const row = byId.get(id);
+          if (!row) return [];
+          return [
+            {
+              ...row,
+              categories: row.categories.map((c) => c.category),
+              recommendationCount,
+            } as unknown as BookSummary,
+          ];
+        });
+      },
+      (error) =>
+        `search() failed in DrizzleBookRepository: ${error instanceof Error ? error.message : String(error)}`,
+    )();
+  }
+}
+
+/** Every ordering ends on the id, so pages never overlap or skip rows. */
+function bookOrder(sort: BookSort, recommendationCount: SQL): SQL[] {
+  const byNewest = desc(books.createdAt);
+  switch (sort) {
+    case "popular":
+      return [desc(recommendationCount), byNewest, asc(books.id)];
+    case "newest":
+      return [byNewest, asc(books.id)];
+    case "oldest":
+      return [asc(books.createdAt), asc(books.id)];
+    case "title":
+      return [asc(books.title), asc(books.id)];
+  }
+}
+
+/** Matches `%` and `_` in user input literally. */
+function escapeLike(value: string) {
+  return value.replace(/[\\%_]/g, "\\$&");
 }

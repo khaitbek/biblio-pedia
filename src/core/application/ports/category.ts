@@ -11,6 +11,8 @@ export interface CategoryRepository {
     pageSize: number;
     totalCount: number;
   }>;
+  /** Every category's id and name, sorted by name. */
+  listOptions(): Promise<Pick<Category, "id" | "name">[]>;
   findById(id: string): Promise<Category | null>;
   findByName(name: string): Promise<Category | null>;
   create(

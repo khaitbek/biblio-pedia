@@ -1,6 +1,6 @@
 import { CategoryRepository } from "@/core/application/ports/category";
 import { Category } from "@/core/domain/entities/category";
-import { count, eq, ilike } from "drizzle-orm";
+import { asc, count, eq, ilike } from "drizzle-orm";
 import { db } from ".";
 import { categories } from "./schema";
 
@@ -44,6 +44,13 @@ export class DrizzleCategoryRepository implements CategoryRepository {
       })) as Category[],
       totalCount: totalCount[0].count,
     };
+  }
+
+  async listOptions() {
+    return db
+      .select({ id: categories.id, name: categories.name })
+      .from(categories)
+      .orderBy(asc(categories.name));
   }
 
   async create(

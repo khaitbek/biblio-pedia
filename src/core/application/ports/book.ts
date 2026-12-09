@@ -1,4 +1,8 @@
-import type { Book } from "@/core/domain/entities/book";
+import type {
+  Book,
+  BookSort,
+  BookSummary,
+} from "@/core/domain/entities/book";
 import type { Result } from "neverthrow";
 import type { PaginatedResponse } from "../types/paginatinated-response";
 
@@ -8,6 +12,16 @@ export interface GetAllBooksQuery {
   authorId?: string;
   categoryId?: string;
   search?: string;
+}
+
+export interface SearchBooksQuery {
+  /** Matched against the title and the author's name. */
+  search?: string;
+  /** Books in any of these categories; empty means every category. */
+  categoryIds?: readonly string[];
+  sort: BookSort;
+  limit: number;
+  offset: number;
 }
 
 export interface BookRepository {
@@ -39,4 +53,5 @@ export interface BookRepository {
   getAll(
     query: GetAllBooksQuery,
   ): Promise<Result<PaginatedResponse<Book>, string>>;
+  search(query: SearchBooksQuery): Promise<Result<BookSummary[], string>>;
 }

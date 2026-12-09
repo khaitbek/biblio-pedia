@@ -38,6 +38,8 @@ import { GetRecommendationsGivenByPersonUseCase } from "./core/use-cases/GetReco
 import { GetRecommendationsReceivedByPersonUseCase } from "./core/use-cases/GetRecommendationsReceivedByPerson";
 import { GetBooksByAuthorUseCase } from "./core/use-cases/GetBooksByAuthor";
 import { SearchPeopleUseCase } from "./core/use-cases/SearchPeople";
+import { SearchBooksUseCase } from "./core/use-cases/SearchBooks";
+import { ListCategoriesUseCase } from "./core/use-cases/ListCategories";
 
 // Initialize repositories
 export const bookRepository = new DrizzleBookRepository();
@@ -136,3 +138,7 @@ export const getBooksByAuthorUseCase = new GetBooksByAuthorUseCase(
   bookRepository,
 );
 export const searchPeopleUseCase = new SearchPeopleUseCase(userRepository);
+export const searchBooksUseCase = new SearchBooksUseCase(bookRepository);
+export const listCategoriesUseCase = new ListCategoriesUseCase(
+  categoryRepository,
+);
