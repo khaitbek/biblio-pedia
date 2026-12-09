@@ -1,41 +1,170 @@
-import type { Book } from "@/core/domain/entities/book";
-import { BookCover } from "./book";
-import { TypographyH2 } from "@/components/ui/typography";
+import { ImageIcon } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { EntityLink } from "../../entity-link";
+import { Badge } from "@/components/ui/badge";
+import { ExpandableText } from "@/components/ui/expandable-text";
+import { PersonAvatar } from "@/components/widgets/person-avatar";
+import type { Book } from "@/core/domain/entities/book";
+import type { User } from "@/core/domain/entities/user";
 import { personHref } from "@/lib/routes";
 
-export function Widget({ book }: { book: Book }) {
+type Recommender = Pick<User, "id" | "name" | "image">;
+
+/** Avatars shown in the header before summarising the rest as a count. */
+const STACK_SIZE = 5;
+
+export function Widget({
+  book,
+  recommenders,
+}: {
+  book: Book;
+  /** Who recommends the book, most relevant first. Without it only the count shows. */
+  recommenders?: Recommender[];
+}) {
+  const count = recommenders?.length ?? book.recommendations.length;
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#2b659b]/20">
-      {/* Left Column */}
-      <div className="flex flex-col items-center justify-center">
-        <BookCover
-          recommendationCount={book.recommendations.length}
-          className="shadow-2xl w-75 rounded-xl"
+    <div className="relative isolate w-full overflow-hidden rounded-3xl border bg-card/40">
+      {/* Ambient backdrop tinted by the cover. */}
+      {book.coverImage && (
+        <Image
           src={book.coverImage}
-          alt={book.title}
+          alt=""
+          aria-hidden
+          fill
+          sizes="50vw"
+          className="-z-10 scale-125 object-cover opacity-20 blur-3xl saturate-150"
         />
-      </div>
-
-      {/* Right Column */}
-      <div className="flex flex-col justify-center p-12">
-        <div className="flex items-start justify-between gap-4 mb-4">
-          <TypographyH2>{book.title}</TypographyH2>
+      )}
+      <div className="grid gap-10 p-6 sm:p-10 md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr] lg:gap-16 lg:p-14">
+        <div className="relative mx-auto aspect-2/3 w-48 shrink-0 overflow-hidden rounded-lg bg-muted shadow-2xl ring-1 ring-foreground/10 sm:w-56 md:w-full">
+          {book.coverImage ? (
+            <Image
+              src={book.coverImage}
+              alt={book.title}
+              fill
+              priority
+              sizes="(min-width: 1024px) 280px, 220px"
+              className="object-cover"
+            />
+          ) : (
+            <div className="flex size-full items-center justify-center text-muted-foreground">
+              <ImageIcon className="size-10 opacity-30" />
+            </div>
+          )}
         </div>
-        <EntityLink
-          as={personHref(book.author.id)}
-          href={personHref(book.author.id)}
-          imageUrl={book.author.image}
-          avatarFallback
-          title={book.author.name}
-          classNames={{
-            root: "my-4",
-          }}
-        />
 
-        <p className="max-h-[40vh] overflow-y-auto">{book.description}</p>
+        <div className="flex min-w-0 flex-col gap-6 md:justify-center">
+          {book.categories.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {book.categories.map((category) => (
+                <Badge key={category.id} variant="outline">
+                  {category.name}
+                </Badge>
+              ))}
+            </div>
+          )}
+
+          <div className="flex flex-col gap-3">
+            <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl">
+              {book.title}
+            </h1>
+            <div className="flex items-center gap-2 text-lg text-muted-foreground">
+              by
+              <Link
+                href={personHref(book.author.id)}
+                className="group inline-flex items-center gap-2 font-medium text-foreground"
+              >
+                <PersonAvatar
+                  name={book.author.name}
+                  image={book.author.image}
+                  size={28}
+                />
+                <span className="underline-offset-4 group-hover:underline">
+                  {book.author.name}
+                </span>
+              </Link>
+            </div>
+          </div>
+
+          <RecommendedBy count={count} recommenders={recommenders} />
+
+          {book.description && (
+            <ExpandableText
+              lines={6}
+              className="max-w-prose leading-relaxed text-foreground/80"
+            >
+              <p>{book.description}</p>
+            </ExpandableText>
+          )}
+        </div>
       </div>
     </div>
+  );
+}
+
+function RecommendedBy({
+  count,
+  recommenders = [],
+}: {
+  count: number;
+  recommenders?: Recommender[];
+}) {
+  if (count === 0)
+    return (
+      <p className="text-sm text-muted-foreground">No recommendations yet.</p>
+    );
+
+  const named = recommenders.slice(0, 2);
+  const others = count - named.length;
+
+  return (
+    <a
+      href="#recommendations"
+      className="group flex w-fit items-center gap-3 rounded-full border bg-background/60 py-1.5 pr-4 pl-1.5 text-sm backdrop-blur transition-colors hover:bg-background"
+    >
+      {recommenders.length > 0 && (
+        <span className="flex -space-x-2">
+          {recommenders.slice(0, STACK_SIZE).map((person) => (
+            <PersonAvatar
+              key={person.id}
+              name={person.name}
+              image={person.image}
+              size={28}
+              className="ring-2 ring-background"
+            />
+          ))}
+        </span>
+      )}
+      <span className="text-muted-foreground">
+        {named.length > 0 ? (
+          <>
+            Recommended by{" "}
+            {named.map((person, idx) => (
+              <span key={person.id}>
+                {idx > 0 && (others > 0 ? ", " : " and ")}
+                <span className="font-medium text-foreground">
+                  {person.name}
+                </span>
+              </span>
+            ))}
+            {others > 0 && (
+              <>
+                {" "}
+                and{" "}
+                <span className="font-medium text-foreground">
+                  {others} {others === 1 ? "other" : "others"}
+                </span>
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            <span className="font-medium text-foreground">{count}</span>{" "}
+            {count === 1 ? "recommendation" : "recommendations"}
+          </>
+        )}
+      </span>
+    </a>
   );
 }

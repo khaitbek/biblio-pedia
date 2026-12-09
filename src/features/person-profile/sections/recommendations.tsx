@@ -1,4 +1,7 @@
-import { BookRecommendation } from "@/components/widgets/book-recommendation";
+import {
+  BookRecommendation,
+  BookRecommendationGrid as RecommendationList,
+} from "@/components/widgets/book-recommendation";
 import {
   getRecommendationsGivenByPersonUseCase,
   getRecommendationsReceivedByPersonUseCase,
@@ -7,10 +10,6 @@ import type { Person } from "@/core/domain/entities/person";
 import type { ContentSection, GroupSection } from "../model/section";
 import { SectionEmpty } from "../ui/empty";
 import { RecommendationsLoader } from "../ui/recommendations-loader";
-
-function RecommendationList({ children }: { children: React.ReactNode }) {
-  return <div className="flex flex-col gap-16">{children}</div>;
-}
 
 async function GivenRecommendations({ person }: { person: Person }) {
   const result = await getRecommendationsGivenByPersonUseCase.execute(

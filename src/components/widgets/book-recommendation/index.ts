@@ -1,1 +1,2 @@
-export { BookRecommendation } from "./ui/widget";
+export { BookRecommendationsLoader } from "./ui/loader";
+export { BookRecommendation, BookRecommendationGrid } from "./ui/widget";

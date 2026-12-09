@@ -1,10 +1,15 @@
+import { ArrowUpRight, Quote } from "lucide-react";
+import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { ExpandableText } from "@/components/ui/expandable-text";
+import { PersonAvatar } from "@/components/widgets/person-avatar";
 import type { Book } from "@/core/domain/entities/book";
 import type { Recommendation } from "@/core/domain/entities/recommendation";
 import type { User } from "@/core/domain/entities/user";
-import { EntityLink } from "../../entity-link";
 import { personHref } from "@/lib/routes";
+import { sourceLabel } from "../lib/source";
 
 interface Props {
   recommendation: Recommendation;
@@ -17,6 +22,18 @@ interface Props {
   showRecommender?: boolean;
 }
 
+/**
+ * Masonry layout for recommendation cards: quotes vary from a few words to
+ * a few paragraphs, so a row-aligned grid would leave large gaps.
+ */
+export function BookRecommendationGrid({ children }: { children: ReactNode }) {
+  return (
+    <div className="columns-1 gap-6 lg:columns-2 *:mb-6 *:break-inside-avoid">
+      {children}
+    </div>
+  );
+}
+
 export function BookRecommendation({
   recommendation,
   book,
@@ -24,59 +41,70 @@ export function BookRecommendation({
   showBook = true,
   showRecommender = false,
 }: Props) {
+  const bookHref = `/books/${book.id}` as Route;
+  const source = sourceLabel(recommendation.sourceUrl);
+
   return (
-    <div className="flex flex-col md:flex-row gap-8 md:gap-12 items-start">
+    <figure className="flex flex-col gap-5 rounded-2xl border bg-card p-6 transition-colors hover:border-foreground/20">
       {showBook && (
-        <div className="w-40 md:w-48 shrink-0">
-          <Link href={`/books/${book.id}`}>
-            <Image
-              src={book.coverImage}
-              alt={book.title}
-              width={192}
-              height={288}
-              className="w-full h-auto object-cover rounded-xl shadow-md transition-transform hover:-translate-y-1"
-            />
-          </Link>
-        </div>
+        <Link href={bookHref} className="group flex items-center gap-4">
+          <div className="relative aspect-2/3 w-12 shrink-0 overflow-hidden rounded-sm bg-muted shadow-md ring-1 ring-foreground/10">
+            {book.coverImage && (
+              <Image
+                src={book.coverImage}
+                alt=""
+                fill
+                sizes="48px"
+                className="object-cover"
+              />
+            )}
+          </div>
+          <span className="font-semibold leading-snug underline-offset-4 group-hover:underline">
+            {book.title}
+          </span>
+        </Link>
       )}
 
-      <div className="flex-1 flex flex-col space-y-4">
-        {showBook && (
-          <EntityLink
-            as={`/books/${book.id}`}
-            href={`/books/${book.id}`}
-            imageUrl={null}
-            title={book.title}
-          />
-        )}
-        {showRecommender && recommender && (
-          <div className="flex gap-2 items-center text-muted-foreground">
-            {showBook && <span>Recommended by</span>}
-            <EntityLink
-              as={personHref(recommender.id)}
-              href={personHref(recommender.id)}
-              imageUrl={recommender.image}
-              avatarFallback
-              title={recommender.name}
+      <blockquote className="relative pl-8">
+        <Quote
+          aria-hidden
+          className="absolute top-0.5 left-0 size-5 fill-current text-muted-foreground/40"
+        />
+        <ExpandableText
+          lines={6}
+          className="whitespace-pre-line leading-relaxed text-foreground/90"
+        >
+          {recommendation.quote}
+        </ExpandableText>
+      </blockquote>
+
+      <figcaption className="flex items-center justify-between gap-4 border-t pt-4">
+        {showRecommender && recommender ? (
+          <Link
+            href={personHref(recommender.id)}
+            className="group flex min-w-0 items-center gap-3"
+          >
+            <PersonAvatar
+              name={recommender.name}
+              image={recommender.image}
+              size={36}
             />
-          </div>
-        )}
-
-        <blockquote className="text-lg leading-relaxed flex gap-3 italic">
-          <span className="text-3xl mt-1 text-neutral-400">“</span>
-          <span>{recommendation.quote}</span>
-        </blockquote>
-
-        <Link
+            <span className="truncate font-medium underline-offset-4 group-hover:underline">
+              {recommender.name}
+            </span>
+          </Link>
+        ) : null}
+        <a
+          href={recommendation.sourceUrl}
           target="_blank"
           rel="noopener noreferrer"
-          // @ts-expect-error recommendation.sourceUrl is an external URL
-          href={recommendation.sourceUrl}
-          className="text-sm transition-colors inline-block px-2 py-1 rounded-sm max-w-max bg-foreground text-background"
+          aria-label={`Source: ${source} (opens in a new tab)`}
+          className="inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
-          See the source
-        </Link>
-      </div>
-    </div>
+          {source}
+          <ArrowUpRight className="size-3.5" />
+        </a>
+      </figcaption>
+    </figure>
   );
 }

@@ -2,6 +2,7 @@ import { cache } from "react";
 import {
   bookRepository,
   categoryRepository,
+  getBookRecommendationsUseCase,
   getPersonProfileUseCase,
   userRepository,
 } from "@/composition";
@@ -17,4 +18,7 @@ export const getPersonById = cache((id: string) =>
 export const getUserById = cache((id: string) => userRepository.findById(id));
 export const getCategoryById = cache((id: string) =>
   categoryRepository.findById(id),
+);
+export const getBookRecommendations = cache((bookId: string) =>
+  getBookRecommendationsUseCase.execute(bookId),
 );
