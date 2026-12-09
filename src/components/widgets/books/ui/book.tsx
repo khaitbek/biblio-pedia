@@ -19,7 +19,7 @@ export function BookRoot({
 }) {
   return (
     <div
-      className={cn("group relative flex flex-col gap-3", className)}
+      className={cn("group relative flex min-w-0 flex-col gap-3", className)}
       {...props}
     />
   );
@@ -37,7 +37,7 @@ export function BookCover({
   return (
     <div
       className={cn(
-        "w-full flex flex-col bg-white shadow-lg transition-all hover:shadow-xl rounded-xl overflow-hidden min-h-87.5",
+        "w-full flex flex-col bg-white shadow-lg transition-all hover:shadow-xl rounded-xl overflow-hidden",
         className,
       )}
     >
@@ -94,7 +94,7 @@ export function BookTitle({
   return (
     <TypographyH3
       className={cn(
-        "line-clamp-1 text-xl font-medium text-[#2b659b]",
+        "w-full truncate text-xl font-medium text-[#2b659b]",
         className,
       )}
       {...props}
@@ -111,7 +111,8 @@ export function BookAuthor({
   return (
     <EntityLink
       classNames={{
-        root: cn("text-[17px] text-[#2b659b]/80", className),
+        root: cn("w-full min-w-0 text-[17px] text-[#2b659b]/80", className),
+        title: "truncate",
       }}
       href={personHref(props.author.id)}
       as={personHref(props.author.id)}

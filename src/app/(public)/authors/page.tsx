@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function AuthorsPage() {
   return (
-    <section className="py-20">
+    <section className="pt-8 pb-20 sm:pt-12">
       <div className="container mx-auto px-6">
         <Suspense fallback={<AuthorLoader count={10} />}>
           <Authors promise={getTopAuthorsUseCase.execute(20)} />

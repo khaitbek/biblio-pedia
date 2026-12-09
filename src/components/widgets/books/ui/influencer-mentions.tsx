@@ -21,7 +21,7 @@ export async function InfluencerMentionsWidget({ bookId }: { bookId: string }) {
     <section
       id="recommendations"
       aria-labelledby="recommendations-heading"
-      className="mt-16 flex w-full scroll-mt-24 flex-col gap-8"
+      className="mt-16 flex w-full scroll-mt-32 flex-col gap-8"
     >
       <header className="flex items-baseline gap-3">
         <h2

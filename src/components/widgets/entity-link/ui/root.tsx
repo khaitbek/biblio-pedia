@@ -43,7 +43,7 @@ export function Root<RouteType>({
             src={source}
             width={30}
             height={30}
-            className="aspect-square rounded-full"
+            className="aspect-square shrink-0 rounded-full"
           />
         ))
         .otherwise(() =>

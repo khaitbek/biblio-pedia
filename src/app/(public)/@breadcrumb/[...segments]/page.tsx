@@ -7,7 +7,7 @@ export default async function Page({
 }) {
   const { segments } = await params;
   return (
-    <div className="container mx-auto px-6 pt-6">
+    <div className="container mx-auto border-b px-6 py-3 empty:hidden">
       <Breadcrumbs
         segments={segments.map(decodeURIComponent)}
         routes={PUBLIC_BREADCRUMBS}

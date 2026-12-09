@@ -121,7 +121,7 @@ function RecommendedBy({
   return (
     <a
       href="#recommendations"
-      className="group flex w-fit items-center gap-3 rounded-full border bg-background/60 py-1.5 pr-4 pl-1.5 text-sm backdrop-blur transition-colors hover:bg-background"
+      className="group flex w-fit max-w-full items-center gap-3 whitespace-nowrap rounded-full border bg-background/60 py-1.5 pr-4 pl-1.5 text-sm backdrop-blur transition-colors hover:bg-background"
     >
       {recommenders.length > 0 && (
         <span className="flex -space-x-2">
@@ -136,7 +136,14 @@ function RecommendedBy({
           ))}
         </span>
       )}
-      <span className="text-muted-foreground">
+      {/* Phones: just the count, so the pill never wraps. */}
+      <span className="text-muted-foreground sm:hidden">
+        Recommended by{" "}
+        <span className="font-medium text-foreground">
+          {count} {count === 1 ? "person" : "people"}
+        </span>
+      </span>
+      <span className="hidden text-muted-foreground sm:inline">
         {named.length > 0 ? (
           <>
             Recommended by{" "}

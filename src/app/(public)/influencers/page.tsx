@@ -19,9 +19,8 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <section className="py-20">
-      <div className="container mx-auto px-6">
-      </div>
+    <section className="pt-8 pb-20 sm:pt-12">
+      <div className="container mx-auto px-6"></div>
     </section>
   );
 }

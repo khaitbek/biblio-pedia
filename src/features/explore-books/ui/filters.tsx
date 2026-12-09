@@ -23,8 +23,8 @@ export function BooksFilters({ categories }: { categories: CategoryOption[] }) {
   const hasFilters = params.q !== "" || params.categories.length > 0;
 
   return (
-    <div className="flex flex-wrap items-center gap-4">
-      <div className="relative w-full sm:w-80">
+    <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-4">
+      <div className="relative col-span-2 sm:w-80">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <DebouncedInput
           type="search"
@@ -51,7 +51,7 @@ export function BooksFilters({ categories }: { categories: CategoryOption[] }) {
       {categories.length > 0 && (
         <AsyncSearchMultiDropdown<CategoryOption>
           id="books-categories"
-          className="w-auto min-w-48"
+          className="min-w-0 sm:w-auto sm:min-w-48"
           value={params.categories}
           onChange={(ids) =>
             setParams({ categories: ids.length > 0 ? ids : null, page: null })
@@ -76,7 +76,10 @@ export function BooksFilters({ categories }: { categories: CategoryOption[] }) {
           setParams({ sort: sort as BookSort, page: null })
         }
       >
-        <SelectTrigger aria-label="Sort books" className="min-w-48">
+        <SelectTrigger
+          aria-label="Sort books"
+          className="w-full min-w-0 sm:w-auto sm:min-w-48"
+        >
           <ArrowDownUp className="text-muted-foreground" />
           <SelectValue />
         </SelectTrigger>
@@ -92,6 +95,7 @@ export function BooksFilters({ categories }: { categories: CategoryOption[] }) {
       {hasFilters && (
         <Button
           variant="ghost"
+          className="col-span-2 sm:col-auto"
           onClick={() => setParams({ q: null, categories: null, page: null })}
         >
           <X className="size-4" /> Reset
