@@ -33,7 +33,11 @@ import { GetAllInfluencersUseCase } from "./core/use-cases/GetAllInfluencers";
 import { DrizzleInfluencerRepository } from "./infrastructure/api/db/influencer";
 import { UploadUserImageUseCase } from "./core/use-cases/UploadUserImage";
 import { GetBookRecommendationsUseCase } from "./core/use-cases/GetBookRecommendations";
-import { FindRecommendationsByInfluencer } from "./core/use-cases/FindRecommendationsByInfluencer";
+import { GetPersonProfileUseCase } from "./core/use-cases/GetPersonProfile";
+import { GetRecommendationsGivenByPersonUseCase } from "./core/use-cases/GetRecommendationsGivenByPerson";
+import { GetRecommendationsReceivedByPersonUseCase } from "./core/use-cases/GetRecommendationsReceivedByPerson";
+import { GetBooksByAuthorUseCase } from "./core/use-cases/GetBooksByAuthor";
+import { SearchPeopleUseCase } from "./core/use-cases/SearchPeople";
 
 // Initialize repositories
 export const bookRepository = new DrizzleBookRepository();
@@ -121,5 +125,14 @@ export const addRecommendationUseCase = new AddRecommendationUseCase(
 export const getAllInfluencersUseCase = new GetAllInfluencersUseCase(
   influencerRepository,
 );
-export const findRecommendationsByInfluencer =
-  new FindRecommendationsByInfluencer(recommendationRepository);
+export const getPersonProfileUseCase = new GetPersonProfileUseCase(
+  userRepository,
+);
+export const getRecommendationsGivenByPersonUseCase =
+  new GetRecommendationsGivenByPersonUseCase(recommendationRepository);
+export const getRecommendationsReceivedByPersonUseCase =
+  new GetRecommendationsReceivedByPersonUseCase(recommendationRepository);
+export const getBooksByAuthorUseCase = new GetBooksByAuthorUseCase(
+  bookRepository,
+);
+export const searchPeopleUseCase = new SearchPeopleUseCase(userRepository);

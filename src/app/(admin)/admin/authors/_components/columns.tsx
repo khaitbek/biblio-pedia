@@ -14,6 +14,7 @@ export const columns: ColumnDef<User & AuthorUser>[] = [
         title={row.original.name}
         description={row.original.bio}
         imageUrl={row.original.image}
+        avatarFallback
       />
     ),
   },

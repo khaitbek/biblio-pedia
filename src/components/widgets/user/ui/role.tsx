@@ -10,5 +10,5 @@ const badgeVariants: Record<UserRole[number], BadgeProps["variant"]> = {
 };
 
 export function RoleBadge({ role }: { role: UserRole[number] }) {
-  return <Badge variant={badgeVariants[role]}>{role}</Badge>;
+  return <Badge variant={badgeVariants[role]} className="capitalize">{role.toLowerCase()}</Badge>;
 }

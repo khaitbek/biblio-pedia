@@ -32,6 +32,7 @@ export const columns: ColumnDef<Book>[] = [
           as={`/admin/authors/${book.authorId}`}
           title={book.author.name}
           imageUrl={book.author.image}
+          avatarFallback
         />
       );
     },

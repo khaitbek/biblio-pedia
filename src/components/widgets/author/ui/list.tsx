@@ -1,6 +1,7 @@
 import type { AuthorUser, User } from "@/core/domain/entities/user";
 import { AuthorContent, AuthorImage, AuthorRoot, AuthorTitle } from "./widget";
 import Link from "next/link";
+import { personHref } from "@/lib/routes";
 
 interface Props {
   authors: (User & AuthorUser)[];
@@ -15,7 +16,7 @@ export function AuthorList({ authors }: Props) {
         alt={author.name}
       />
       <AuthorContent>
-        <Link href="/authors/[authorId]" as={`/authors/${author.id}`}>
+        <Link href={personHref(author.id)}>
           <AuthorTitle className="text-[#2b659b] font-medium text-[22px]">
             {author.name}
           </AuthorTitle>

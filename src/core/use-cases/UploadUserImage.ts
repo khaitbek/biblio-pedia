@@ -19,6 +19,8 @@ export class UploadUserImageUseCase {
       id: userId,
       update: {
         image: uploadResult.value.fileUrl,
+        // A newly uploaded photo replaces any credited third-party one.
+        imageCredit: null,
       },
     });
   }

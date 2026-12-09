@@ -1,9 +1,10 @@
-import { Button } from "@/components/ui/button";
-import { TypographyH3 } from "@/components/ui/typography";
-import { cn } from "@/lib/utils";
-import { Edit, Image as ImageIcon, Trash2 } from "lucide-react";
+import { Edit, Trash2 } from "lucide-react";
 import Image from "next/image";
 import type { ComponentPropsWithoutRef } from "react";
+import { Button } from "@/components/ui/button";
+import { TypographyH3 } from "@/components/ui/typography";
+import { PersonInitials } from "@/components/widgets/person-avatar";
+import { cn } from "@/lib/utils";
 
 export function AuthorRoot({
   className,
@@ -17,6 +18,10 @@ export function AuthorRoot({
   );
 }
 
+/**
+ * A person's picture, or their initials when they have none. Defaults to 3:4;
+ * pass an aspect class (e.g. `aspect-square`) to change it.
+ */
 export function AuthorImage({
   className,
   src,
@@ -26,25 +31,24 @@ export function AuthorImage({
   return (
     <div
       className={cn(
-        "w-full flex flex-col shadow-lg transition-all hover:shadow-xl",
+        "relative w-full aspect-3/4 overflow-hidden rounded-xl shadow-lg transition-all hover:shadow-xl",
         className,
       )}
     >
-      <div className="w-full relative aspect-3/4 overflow-hidden">
-        {src ? (
-          <Image
-            src={src}
-            alt={alt || "Book cover"}
-            fill
-            className="h-full w-full object-cover rounded-xl transition-transform duration-300 group-hover:scale-105"
-            {...props}
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-            <ImageIcon className="h-10 w-10 opacity-20" />
-          </div>
-        )}
-      </div>
+      {src ? (
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+          {...props}
+        />
+      ) : (
+        <PersonInitials
+          name={alt}
+          className="transition-transform duration-300 group-hover:scale-105"
+        />
+      )}
     </div>
   );
 }
@@ -55,10 +59,7 @@ export function AuthorContent({
 }: ComponentPropsWithoutRef<"div">) {
   return (
     <div
-      className={cn(
-        "flex flex-col items-start w-full gap-1 pt-1",
-        className,
-      )}
+      className={cn("flex flex-col items-start w-full gap-1 pt-1", className)}
       {...props}
     />
   );

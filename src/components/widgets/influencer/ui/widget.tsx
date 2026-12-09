@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { TypographyH3 } from "@/components/ui/typography";
+import { PersonInitials } from "@/components/widgets/person-avatar";
 import { cn } from "@/lib/utils";
 import { Edit,  Trash2 } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
@@ -19,10 +20,17 @@ export function Image({
   src,
   alt,
   ...props
-}: ComponentPropsWithoutRef<typeof NextImage>) {
+}: Omit<ComponentPropsWithoutRef<typeof NextImage>, "src"> & {
+  src: ComponentPropsWithoutRef<typeof NextImage>["src"] | null | undefined;
+}) {
+  if (!src)
+    return (
+      <PersonInitials name={alt} className={cn("aspect-square", className)} />
+    );
+
   return (
     <NextImage
-      src={src as string}
+      src={src}
       alt={alt || "influencer cover"}
       className={cn(
         "object-cover",

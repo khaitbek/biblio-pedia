@@ -1,8 +1,8 @@
-import { USER_ROLES } from "@/core/domain/entities/user";
 import { relations, sql } from "drizzle-orm";
 import {
   boolean,
   index,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -10,6 +10,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import { type ImageCredit, USER_ROLES } from "@/core/domain/entities/user";
 
 export const roleEnum = pgEnum("user_role", USER_ROLES);
 
@@ -25,6 +26,7 @@ export const users = pgTable("users", {
   emailVerified: boolean("email_verified").default(false).notNull(),
   bio: text("bio"),
   image: text("image"),
+  imageCredit: jsonb("image_credit").$type<ImageCredit>(),
   industry: text("industry"),
   role: roleEnum("role").array().notNull().default(sql`'{USER}'::user_role[]`),
   createdAt: timestamp("created_at").defaultNow().notNull(),
