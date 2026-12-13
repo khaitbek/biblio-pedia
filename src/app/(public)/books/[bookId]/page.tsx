@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Widget as BookDetailsWidget } from "@/components/widgets/books/ui/book-details";
 import { InfluencerMentionsWidget } from "@/components/widgets/books/ui/influencer-mentions";
 import type { Book } from "@/core/domain/entities/book";
+import { LibraryButton } from "@/features/save-to-library";
 import { getBookById as getBook, getBookRecommendations } from "@/lib/queries";
 
 type Props = {
@@ -62,6 +63,13 @@ export default async function ({ params }: Props) {
           recommenders={recommendations
             .map((items) => items.map(({ author }) => author))
             .unwrapOr(undefined)}
+          actions={
+            <LibraryButton
+              list="READING_LIST"
+              targetId={book.id}
+              name={book.title}
+            />
+          }
         />
         <InfluencerMentionsWidget bookId={bookId} />
       </div>

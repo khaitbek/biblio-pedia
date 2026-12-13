@@ -1,6 +1,7 @@
 import { ImageIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { ExpandableText } from "@/components/ui/expandable-text";
 import { PersonAvatar } from "@/components/widgets/person-avatar";
@@ -16,8 +17,11 @@ const STACK_SIZE = 5;
 export function Widget({
   book,
   recommenders,
+  actions,
 }: {
   book: Book;
+  /** CTAs under the title, e.g. "Add to Reading List". */
+  actions?: ReactNode;
   /** Who recommends the book, most relevant first. Without it only the count shows. */
   recommenders?: Recommender[];
 }) {
@@ -88,6 +92,8 @@ export function Widget({
           </div>
 
           <RecommendedBy count={count} recommenders={recommenders} />
+
+          {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
 
           {book.description && (
             <ExpandableText

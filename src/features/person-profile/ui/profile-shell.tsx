@@ -14,10 +14,13 @@ import { PersonSectionsProvider } from "./sections-context";
 export function ProfileShell({
   person,
   sections = PROFILE_SECTIONS,
+  actions,
   children,
 }: {
   person: Person;
   sections?: readonly ProfileSection[];
+  /** CTAs in the header, e.g. "Mark as favourite". */
+  actions?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -26,7 +29,7 @@ export function ProfileShell({
       tree={buildSectionTree(sections, person)}
     >
       <div className="flex flex-col gap-12">
-        <PersonHeader person={person} />
+        <PersonHeader person={person} actions={actions} />
         <div className="flex flex-col gap-6">
           <SectionNav />
           <SectionContent>{children}</SectionContent>

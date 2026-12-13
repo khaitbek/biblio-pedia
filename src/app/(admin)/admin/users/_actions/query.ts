@@ -1,5 +1,6 @@
 "use server";
 
+import { requireStaff } from "@/lib/require-staff";
 import { userRepository } from "@/composition";
 import type { User } from "@/core/domain/entities/user";
 
@@ -9,6 +10,8 @@ export async function getAllUsers(query: {
   search?: string;
   role?: User["role"];
 }) {
+  const staff = await requireStaff();
+  if (!staff.ok) throw new Error(staff.error);
   const result = await userRepository.findByRole({
     role: query.role ?? [],
     limit: query.limit,

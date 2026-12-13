@@ -29,5 +29,5 @@ export const PUBLIC_BREADCRUMBS: readonly BreadcrumbRoute[] = [
   },
   { pattern: ["authors"], label: "Authors" },
   { pattern: ["influencers"], label: "Influencers" },
-  { pattern: ["sign-in"], label: "Sign in" },
+  { pattern: ["profile"], label: "Profile" },
 ];

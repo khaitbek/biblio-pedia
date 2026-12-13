@@ -10,9 +10,11 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import { FAVOURITE_KINDS } from "@/core/domain/entities/library";
 import { type ImageCredit, USER_ROLES } from "@/core/domain/entities/user";
 
 export const roleEnum = pgEnum("user_role", USER_ROLES);
+export const favouriteKindEnum = pgEnum("favourite_kind", FAVOURITE_KINDS);
 
 export const categories = pgTable("categories", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -130,13 +132,78 @@ export const recommendations = pgTable(
   ],
 );
 
+/** Books a user wants to read, collected as they browse. */
+export const readingListItems = pgTable(
+  "reading_list_items",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    bookId: uuid("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.bookId] }),
+    index("reading_list_items_user_id_idx").on(t.userId),
+  ],
+);
+
+/**
+ * People a user marked as favourite. `kind` says in which capacity, since a
+ * person can be both an author and an influencer.
+ */
+export const favouritePeople = pgTable(
+  "favourite_people",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    personId: uuid("person_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: favouriteKindEnum("kind").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.personId, t.kind] }),
+    index("favourite_people_user_id_idx").on(t.userId),
+  ],
+);
+
 // Relations
 export const userRelations = relations(users, ({ many }) => ({
   sessions: many(sessions),
   accounts: many(accounts),
   authoredBooks: many(books),
   recommendations: many(recommendations),
+  readingList: many(readingListItems),
 }));
+
+export const readingListItemsRelations = relations(
+  readingListItems,
+  ({ one }) => ({
+    user: one(users, {
+      fields: [readingListItems.userId],
+      references: [users.id],
+    }),
+    book: one(books, {
+      fields: [readingListItems.bookId],
+      references: [books.id],
+    }),
+  }),
+);
+
+export const favouritePeopleRelations = relations(
+  favouritePeople,
+  ({ one }) => ({
+    person: one(users, {
+      fields: [favouritePeople.personId],
+      references: [users.id],
+    }),
+  }),
+);
 
 export const sessionsRelations = relations(sessions, ({ one }) => ({
   users: one(users, {
