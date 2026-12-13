@@ -10,6 +10,11 @@ const nextConfig: NextConfig = {
         hostname: "ik.imagekit.io",
         protocol: "https"
       },
+      // Google profile pictures of users who signed in with Google.
+      {
+        hostname: "lh3.googleusercontent.com",
+        protocol: "https",
+      },
     ],
   },
   typescript: {

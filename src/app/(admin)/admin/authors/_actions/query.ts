@@ -1,5 +1,6 @@
 "use server";
 
+import { requireStaff } from "@/lib/require-staff";
 import { searchAuthorsByNameUseCase, authorRepository } from "@/composition";
 
 export async function getAllAuthors(query: {
@@ -7,6 +8,8 @@ export async function getAllAuthors(query: {
   offset: number;
   search?: string;
 }) {
+  const staff = await requireStaff();
+  if (!staff.ok) throw new Error(staff.error);
   const result = await authorRepository.findAll({
     limit: query.limit,
     offset: query.offset,
@@ -22,6 +25,8 @@ export async function getAllAuthors(query: {
 }
 
 export async function searchAuthors(query: string) {
+  const staff = await requireStaff();
+  if (!staff.ok) throw new Error(staff.error);
   const result = await searchAuthorsByNameUseCase.execute(query);
   if (result.isErr()) {
     return {

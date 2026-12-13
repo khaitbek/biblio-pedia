@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { SITE_NAME } from "@/lib/site";
+import { PendingItemApplier } from "@/features/save-to-library";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -61,6 +62,7 @@ export default function RootLayout({
                 >
                   {children}
                 </ImageKitProvider>
+                <PendingItemApplier />
               </ThemeProvider>
             </TooltipProvider>
           </QueryProvider>

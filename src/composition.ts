@@ -16,6 +16,7 @@ import { UploadBookCoverUseCase } from "./core/use-cases/UploadBookCover";
 import { UploadNewImageUseCase } from "./core/use-cases/UploadNewImage";
 import { BetterAuthRepository } from "./infrastructure/api/better-auth/auth";
 import { BetterAuthSessionAdapter } from "./infrastructure/api/better-auth/session";
+import { StaffSessionAdapter } from "./infrastructure/api/better-auth/staff-session";
 import { DrizzleCategoryRepository } from "./infrastructure/api/db/category";
 import {
   DrizzleAuthorRepository,
@@ -40,6 +41,11 @@ import { GetBooksByAuthorUseCase } from "./core/use-cases/GetBooksByAuthor";
 import { SearchPeopleUseCase } from "./core/use-cases/SearchPeople";
 import { SearchBooksUseCase } from "./core/use-cases/SearchBooks";
 import { ListCategoriesUseCase } from "./core/use-cases/ListCategories";
+import { DrizzleLibraryRepository } from "./infrastructure/api/db/library";
+import { AddToLibraryUseCase } from "./core/use-cases/AddToLibrary";
+import { RemoveFromLibraryUseCase } from "./core/use-cases/RemoveFromLibrary";
+import { GetLibraryStatusUseCase } from "./core/use-cases/GetLibraryStatus";
+import { GetMyLibraryUseCase } from "./core/use-cases/GetMyLibrary";
 
 // Initialize repositories
 export const bookRepository = new DrizzleBookRepository();
@@ -49,9 +55,12 @@ export const authRepository = new BetterAuthRepository();
 export const categoryRepository = new DrizzleCategoryRepository();
 export const authorRepository = new DrizzleAuthorRepository<AuthorUser>();
 export const influencerRepository = new DrizzleInfluencerRepository();
+export const libraryRepository = new DrizzleLibraryRepository();
 
 // initialize adapters
 export const sessionAdapter = new BetterAuthSessionAdapter(userRepository);
+/** Admin/editor sessions only: guards everything that changes the catalogue. */
+export const staffSessionAdapter = new StaffSessionAdapter(sessionAdapter);
 
 // initialize third-party services
 export const imageUploadService = new ImageKitImageUploadService();
@@ -67,16 +76,16 @@ export const getBookRecommendationsUseCase = new GetBookRecommendationsUseCase(
 export const getTopBooksUseCase = new GetTopBooks(bookRepository);
 export const addNewBookUseCase = new AddNewBooksUseCase(
   bookRepository,
-  sessionAdapter,
+  staffSessionAdapter,
   uploadNewImageUseCase,
 );
 export const addNewAuthorUseCase = new AddNewAuthorUseCase(
   authorRepository,
-  sessionAdapter,
+  staffSessionAdapter,
 );
 export const addNewUserUseCase = new AddNewUserUseCase(
   userRepository,
-  sessionAdapter,
+  staffSessionAdapter,
 );
 export const uploadUserImageUseCase = new UploadUserImageUseCase(
   userRepository,
@@ -84,23 +93,23 @@ export const uploadUserImageUseCase = new UploadUserImageUseCase(
 );
 export const createCategoryUseCase = new CreateCategoryUseCase(
   categoryRepository,
-  sessionAdapter,
+  staffSessionAdapter,
 );
 export const editCategoryUseCase = new EditCategoryUseCase(
   categoryRepository,
-  sessionAdapter,
+  staffSessionAdapter,
 );
 export const editAuthorUseCase = new EditAuthorUseCase(
   authorRepository,
-  sessionAdapter,
+  staffSessionAdapter,
 );
 export const editBookUseCase = new EditBookUseCase(
   bookRepository,
-  sessionAdapter,
+  staffSessionAdapter,
 );
 export const deleteCategoryUseCase = new DeleteCategoryUseCase(
   categoryRepository,
-  sessionAdapter,
+  staffSessionAdapter,
 );
 export const searchAuthorsByNameUseCase = new SearchAuthorByNameUseCase(
   authorRepository,
@@ -141,4 +150,22 @@ export const searchPeopleUseCase = new SearchPeopleUseCase(userRepository);
 export const searchBooksUseCase = new SearchBooksUseCase(bookRepository);
 export const listCategoriesUseCase = new ListCategoriesUseCase(
   categoryRepository,
+);
+export const addToLibraryUseCase = new AddToLibraryUseCase(
+  libraryRepository,
+  sessionAdapter,
+  bookRepository,
+  userRepository,
+);
+export const removeFromLibraryUseCase = new RemoveFromLibraryUseCase(
+  libraryRepository,
+  sessionAdapter,
+);
+export const getLibraryStatusUseCase = new GetLibraryStatusUseCase(
+  libraryRepository,
+  sessionAdapter,
+);
+export const getMyLibraryUseCase = new GetMyLibraryUseCase(
+  libraryRepository,
+  sessionAdapter,
 );

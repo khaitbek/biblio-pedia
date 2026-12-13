@@ -1,8 +1,8 @@
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/widgets/sidebar";
-import { auth } from "@/lib/auth";
+import { isStaff } from "@/core/domain/entities/user";
+import { getCurrentUser } from "@/lib/current-user";
 
 export default async function AdminLayout({
   children,
@@ -13,11 +13,10 @@ export default async function AdminLayout({
   sheet: React.ReactNode;
   breadcrumb: React.ReactNode;
 }) {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  if (!session) redirect("/sign-in");
+  const user = await getCurrentUser();
+  if (!user) redirect("/login?next=/admin");
+  // Anyone can sign up with Google; only staff manage the catalogue.
+  if (!isStaff(user)) redirect("/profile");
 
   return (
     <>

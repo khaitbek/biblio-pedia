@@ -11,3 +11,10 @@ export function personHref(
 ) {
   return [`/people/${personId}`, ...sectionPath].join("/") as Route;
 }
+
+/** Post-registration onboarding, continuing to `next` when done. */
+export function onboardingHref(next = "/") {
+  return (
+    next === "/" ? "/onboarding" : `/onboarding?${new URLSearchParams({ next })}`
+  ) as Route;
+}

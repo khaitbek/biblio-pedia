@@ -80,3 +80,9 @@ export function isAdminUser(
   if ((user as AdminUser).role.includes("ADMIN")) return true;
   return false;
 }
+
+/** Admins and editors: the people who manage the catalogue. */
+export function isStaff(user: Pick<User, "role">) {
+  const roles = user.role as readonly UserRole[number][];
+  return roles.includes("ADMIN") || roles.includes("EDITOR");
+}

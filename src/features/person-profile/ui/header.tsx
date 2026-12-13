@@ -5,9 +5,16 @@ import {
 } from "@/components/widgets/author/ui/widget";
 import { RoleBadge } from "@/components/widgets/user";
 import { getPublicRoles, type Person } from "@/core/domain/entities/person";
+import type { ReactNode } from "react";
 import { PhotoCredit } from "./photo-credit";
 
-export function PersonHeader({ person }: { person: Person }) {
+export function PersonHeader({
+  person,
+  actions,
+}: {
+  person: Person;
+  actions?: ReactNode;
+}) {
   return (
     <div className="flex gap-12 flex-col lg:flex-row">
       <div className="flex flex-col gap-4 shrink-0 max-w-75 w-full">
@@ -29,6 +36,7 @@ export function PersonHeader({ person }: { person: Person }) {
         <AuthorTitle className="text-3xl line-clamp-none">
           {person.name}
         </AuthorTitle>
+        {actions && <div className="mt-4 flex flex-wrap gap-3">{actions}</div>}
         {person.bio && <AuthorBio className="mt-4">{person.bio}</AuthorBio>}
       </div>
     </div>
