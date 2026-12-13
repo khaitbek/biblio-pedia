@@ -35,10 +35,15 @@ export function ExpandableText({
   }, [expanded]);
 
   return (
-    <div className="flex flex-col items-start gap-2">
+    <div className="flex min-w-0 flex-col items-start gap-2">
       <div
         ref={ref}
-        className={cn(!expanded && "overflow-hidden", className)}
+        // wrap-anywhere: long unbroken strings (e.g. URLs) wrap instead of overflowing.
+        className={cn(
+          "max-w-full wrap-anywhere",
+          !expanded && "overflow-hidden",
+          className,
+        )}
         style={
           expanded
             ? undefined

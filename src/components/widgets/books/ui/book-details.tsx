@@ -8,11 +8,13 @@ import { PersonAvatar } from "@/components/widgets/person-avatar";
 import type { Book } from "@/core/domain/entities/book";
 import type { User } from "@/core/domain/entities/user";
 import { personHref } from "@/lib/routes";
+import { cn } from "@/lib/utils";
 
 type Recommender = Pick<User, "id" | "name" | "image">;
 
 /** Avatars shown in the header before summarising the rest as a count. */
 const STACK_SIZE = 5;
+const MOBILE_STACK_SIZE = 3;
 
 export function Widget({
   book,
@@ -131,13 +133,17 @@ function RecommendedBy({
     >
       {recommenders.length > 0 && (
         <span className="flex -space-x-2">
-          {recommenders.slice(0, STACK_SIZE).map((person) => (
+          {recommenders.slice(0, STACK_SIZE).map((person, idx) => (
             <PersonAvatar
               key={person.id}
               name={person.name}
               image={person.image}
               size={28}
-              className="ring-2 ring-background"
+              // Phones: fewer avatars, so the pill fits the card.
+              className={cn(
+                "ring-2 ring-background",
+                idx >= MOBILE_STACK_SIZE && "hidden sm:block",
+              )}
             />
           ))}
         </span>

@@ -1,8 +1,8 @@
-import { Influencers } from "./_components/influencers";
-import { getAllInfluencersUseCase } from "@/composition";
 import { err, ok } from "neverthrow";
 import type { Metadata } from "next";
+import { getAllInfluencersUseCase } from "@/composition";
 import { SearchBook } from "@/features/search-book";
+import { Influencers } from "./_components/influencers";
 
 export const metadata: Metadata = {
   title: "Book reviews by celebrities, influencers and authors",
@@ -18,7 +18,7 @@ export default async function HomePage() {
           <SearchBook />
         </div>
       </section>
-      <section className="text-left max-h-[65vh] overflow-auto">
+      <section className="pb-12 text-left">
         <div className="container mx-auto">
           <Influencers
             promise={(async () => {

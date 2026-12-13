@@ -82,7 +82,7 @@ export function BookRecommendation({
         {showRecommender && recommender ? (
           <Link
             href={personHref(recommender.id)}
-            className="group flex min-w-0 items-center gap-3"
+            className="group flex min-w-0 shrink-0 basis-auto items-center gap-3 max-w-[55%]"
           >
             <PersonAvatar
               name={recommender.name}
@@ -99,10 +99,11 @@ export function BookRecommendation({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Source: ${source} (opens in a new tab)`}
-          className="inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          // Shrinks before the recommender's name does.
+          className="ml-auto inline-flex min-w-0 max-w-[45%] items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
-          {source}
-          <ArrowUpRight className="size-3.5" />
+          <span className="truncate">{source}</span>
+          <ArrowUpRight className="size-3.5 shrink-0" />
         </a>
       </figcaption>
     </figure>
