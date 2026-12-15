@@ -1,20 +1,29 @@
 import { relations, sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   index,
+  integer,
   jsonb,
   pgEnum,
   pgTable,
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { FAVOURITE_KINDS } from "@/core/domain/entities/library";
+import {
+  MAX_RATING,
+  MIN_RATING,
+  REVIEW_TARGET_KINDS,
+} from "@/core/domain/entities/review";
 import { type ImageCredit, USER_ROLES } from "@/core/domain/entities/user";
 
 export const roleEnum = pgEnum("user_role", USER_ROLES);
 export const favouriteKindEnum = pgEnum("favourite_kind", FAVOURITE_KINDS);
+export const reviewTargetEnum = pgEnum("review_target", REVIEW_TARGET_KINDS);
 
 export const categories = pgTable("categories", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -172,6 +181,48 @@ export const favouritePeople = pgTable(
   ],
 );
 
+/**
+ * Reader reviews. Each row reviews exactly one book or one author (the other
+ * column is null), and a user has at most one review per book/author.
+ */
+export const reviews = pgTable(
+  "reviews",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    targetKind: reviewTargetEnum("target_kind").notNull(),
+    bookId: uuid("book_id").references(() => books.id, {
+      onDelete: "cascade",
+    }),
+    authorId: uuid("author_id").references(() => users.id, {
+      onDelete: "cascade",
+    }),
+    rating: integer("rating").notNull(),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (t) => [
+    uniqueIndex("reviews_user_book_idx").on(t.userId, t.bookId),
+    uniqueIndex("reviews_user_author_idx").on(t.userId, t.authorId),
+    index("reviews_book_id_idx").on(t.bookId),
+    index("reviews_author_id_idx").on(t.authorId),
+    check(
+      "reviews_one_target",
+      sql`(${t.targetKind} = 'BOOK' and ${t.bookId} is not null and ${t.authorId} is null) or (${t.targetKind} = 'AUTHOR' and ${t.authorId} is not null and ${t.bookId} is null)`,
+    ),
+    check(
+      "reviews_rating_range",
+      sql`${t.rating} between ${sql.raw(String(MIN_RATING))} and ${sql.raw(String(MAX_RATING))}`,
+    ),
+  ],
+);
+
 // Relations
 export const userRelations = relations(users, ({ many }) => ({
   sessions: many(sessions),
@@ -194,6 +245,13 @@ export const readingListItemsRelations = relations(
     }),
   }),
 );
+
+export const reviewsRelations = relations(reviews, ({ one }) => ({
+  reviewer: one(users, {
+    fields: [reviews.userId],
+    references: [users.id],
+  }),
+}));
 
 export const favouritePeopleRelations = relations(
   favouritePeople,

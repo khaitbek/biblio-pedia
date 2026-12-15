@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { Widget as BookDetailsWidget } from "@/components/widgets/books/ui/book-details";
 import { InfluencerMentionsWidget } from "@/components/widgets/books/ui/influencer-mentions";
 import type { Book } from "@/core/domain/entities/book";
 import { LibraryButton } from "@/features/save-to-library";
+import { UserReviews, UserReviewsLoader } from "@/features/user-reviews";
 import { getBookById as getBook, getBookRecommendations } from "@/lib/queries";
 
 type Props = {
@@ -72,6 +74,19 @@ export default async function ({ params }: Props) {
           }
         />
         <InfluencerMentionsWidget bookId={bookId} />
+        <Suspense
+          fallback={
+            <div className="mt-16">
+              <UserReviewsLoader />
+            </div>
+          }
+        >
+          <UserReviews
+            target={{ kind: "BOOK", targetId: book.id }}
+            name={book.title}
+            className="mt-16"
+          />
+        </Suspense>
       </div>
     </section>
   );

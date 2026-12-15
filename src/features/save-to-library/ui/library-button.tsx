@@ -12,7 +12,7 @@ import { addToLibrary, isInLibrary, removeFromLibrary } from "../api/actions";
 import { BUTTON_LABELS } from "../model/labels";
 import { rememberPendingItem } from "../model/pending";
 import { libraryKeys } from "../model/query";
-import { SignInDialog } from "./sign-in-dialog";
+import { SignInDialog } from "@/features/sign-in";
 
 /**
  * "Add to Reading List" / "Mark as favourite" CTA. Signed-out visitors get

@@ -46,6 +46,10 @@ import { AddToLibraryUseCase } from "./core/use-cases/AddToLibrary";
 import { RemoveFromLibraryUseCase } from "./core/use-cases/RemoveFromLibrary";
 import { GetLibraryStatusUseCase } from "./core/use-cases/GetLibraryStatus";
 import { GetMyLibraryUseCase } from "./core/use-cases/GetMyLibrary";
+import { DrizzleReviewRepository } from "./infrastructure/api/db/review";
+import { GetReviewsUseCase } from "./core/use-cases/GetReviews";
+import { SaveReviewUseCase } from "./core/use-cases/SaveReview";
+import { DeleteReviewUseCase } from "./core/use-cases/DeleteReview";
 
 // Initialize repositories
 export const bookRepository = new DrizzleBookRepository();
@@ -167,5 +171,17 @@ export const getLibraryStatusUseCase = new GetLibraryStatusUseCase(
 );
 export const getMyLibraryUseCase = new GetMyLibraryUseCase(
   libraryRepository,
+  sessionAdapter,
+);
+export const reviewRepository = new DrizzleReviewRepository();
+export const getReviewsUseCase = new GetReviewsUseCase(reviewRepository);
+export const saveReviewUseCase = new SaveReviewUseCase(
+  reviewRepository,
+  sessionAdapter,
+  bookRepository,
+  userRepository,
+);
+export const deleteReviewUseCase = new DeleteReviewUseCase(
+  reviewRepository,
   sessionAdapter,
 );

@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { LoginPanel } from "@/features/sign-in";
+import { LoginPanel } from "./login-panel";
 
 /** The login form in a modal, so signing in doesn't lose the visitor's place. */
 export function SignInDialog({
