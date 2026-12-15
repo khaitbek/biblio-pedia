@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import {
   reviewInputSchema,
 } from "@/core/domain/entities/review";
 import { saveReview } from "../api/actions";
+import { peekPendingReviewFor, rememberPendingReview } from "../model/pending";
 import { RatingInput } from "./rating-input";
 
 export function ReviewForm({
@@ -23,6 +25,7 @@ export function ReviewForm({
   initial,
   onDone,
   onCancel,
+  onRequireSignIn,
 }: {
   target: ReviewTarget;
   /** What's being reviewed, e.g. the book's title. */
@@ -31,6 +34,11 @@ export function ReviewForm({
   initial?: ReviewInput;
   onDone?: () => void;
   onCancel?: () => void;
+  /**
+   * Set for signed-out visitors: submitting keeps the review and calls this
+   * to sign them in; it's posted once they are (see PendingReviewApplier).
+   */
+  onRequireSignIn?: () => void;
 }) {
   const router = useRouter();
   const form = useForm<ReviewInput>({
@@ -41,7 +49,20 @@ export function ReviewForm({
   const editing = Boolean(initial);
   const length = form.watch("body").length;
 
+  // Bring back what a visitor wrote before leaving to sign in.
+  const { kind, targetId } = target;
+  useEffect(() => {
+    if (initial) return;
+    const draft = peekPendingReviewFor({ kind, targetId });
+    if (draft) form.reset({ rating: draft.rating, body: draft.body });
+  }, [initial, kind, targetId, form]);
+
   async function onSubmit(data: ReviewInput) {
+    if (onRequireSignIn) {
+      rememberPendingReview({ ...target, ...data, name });
+      onRequireSignIn();
+      return;
+    }
     const result = await saveReview(target, data);
     if (!result.success) {
       toast.error(result.error);

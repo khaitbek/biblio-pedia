@@ -2,12 +2,13 @@
 
 import { PencilLine, SquarePen } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Review, ReviewTarget } from "@/core/domain/entities/review";
 import { SignInDialog } from "@/features/sign-in";
 import { refreshClientSession } from "@/lib/auth-client";
+import { peekPendingReviewFor } from "../model/pending";
 import { DeleteReviewButton } from "./delete-button";
 import { ReviewCard } from "./review-card";
 import { ReviewForm } from "./review-form";
@@ -33,28 +34,47 @@ export function ReviewComposer({
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
+  const { kind, targetId } = target;
+
+  // A visitor who left to sign in and came back still signed out: reopen
+  // the form with what they wrote.
+  useEffect(() => {
+    if (viewer === "signed-out" && peekPendingReviewFor({ kind, targetId }))
+      setFormOpen(true);
+  }, [viewer, kind, targetId]);
 
   if (viewer === "not-a-reader") return null;
 
   if (viewer === "signed-out")
     return (
       <>
-        <Button
-          type="button"
-          variant="outline"
-          className="w-fit"
-          onClick={() => setSignInOpen(true)}
-        >
-          <SquarePen />
-          Write a review
-        </Button>
+        {formOpen ? (
+          <ReviewForm
+            target={target}
+            name={name}
+            onCancel={() => setFormOpen(false)}
+            onRequireSignIn={() => setSignInOpen(true)}
+          />
+        ) : (
+          <Button
+            type="button"
+            variant="outline"
+            className="w-fit"
+            onClick={() => setFormOpen(true)}
+          >
+            <SquarePen />
+            Write a review
+          </Button>
+        )}
         <SignInDialog
           open={signInOpen}
           onOpenChange={setSignInOpen}
-          title="Sign in to write a review"
-          description={`Log in or create a free account to share what you think of ${name}.`}
+          title="Sign in to post your review"
+          description="Log in or create a free account. We'll keep what you wrote and post it once you're in."
           onBeforeSignIn={() => {}}
           onSignedIn={() => {
+            // PendingReviewApplier posts the review once the session updates.
             refreshClientSession();
             router.refresh();
           }}

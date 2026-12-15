@@ -10,6 +10,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { SITE_NAME } from "@/lib/site";
 import { PendingItemApplier } from "@/features/save-to-library";
+import { PendingReviewApplier } from "@/features/user-reviews";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -63,6 +64,7 @@ export default function RootLayout({
                   {children}
                 </ImageKitProvider>
                 <PendingItemApplier />
+                <PendingReviewApplier />
               </ThemeProvider>
             </TooltipProvider>
           </QueryProvider>
