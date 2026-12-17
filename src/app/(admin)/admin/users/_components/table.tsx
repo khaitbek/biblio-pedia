@@ -6,7 +6,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { getAllUsers } from "../_actions/query";
-import { columns } from "./columns";
+import { actionsColumn, columns } from "./columns";
 import { ROLE_LABELS, USER_ROLES } from "@/core/domain/entities/user";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
@@ -19,7 +19,7 @@ import {
   useQueryState,
 } from "nuqs";
 
-export function Table() {
+export function Table({ canManage }: { canManage: boolean }) {
   const [page, setPage] = useQueryState(
     DEFAULT_CURRENT_PAGE.name,
     parseAsInteger.withDefault(DEFAULT_CURRENT_PAGE.value),
@@ -116,7 +116,7 @@ export function Table() {
 
       <DataTable
         loading={query.isFetching}
-        columns={columns}
+        columns={canManage ? [...columns, actionsColumn] : columns}
         error={query.isError ? query.error.message : null}
         data={query.data ?? []}
         page={page}
