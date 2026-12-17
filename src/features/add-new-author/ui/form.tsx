@@ -18,9 +18,11 @@ import { toast } from "sonner";
 import { mutate } from "../api/mutation";
 import { type FormFields, formSchema } from "../model/schema";
 import { useQueryClient } from "@tanstack/react-query";
+import type { User } from "@/core/domain/entities/user";
 
 interface Props {
-  onSuccess?: () => void;
+  onSuccess?: (author: User) => void;
+  onCancel?: () => void;
 }
 
 export function Form(props: Props) {
@@ -48,9 +50,9 @@ export function Form(props: Props) {
     queryClient.invalidateQueries({
       queryKey: ["authors"],
     });
-    toast.success(`Author "${response.author?.name}" created successfully!`);
+    toast.success(`Author "${response.author.name}" created successfully!`);
     form.reset();
-    props.onSuccess?.();
+    props.onSuccess?.(response.author);
   }
 
   return (
@@ -163,7 +165,8 @@ export function Form(props: Props) {
           className="w-full sm:w-auto"
           onClick={() => {
             form.reset();
-            router.push("/admin");
+            if (props.onCancel) props.onCancel();
+            else router.push("/admin");
           }}
           disabled={isSubmitting}
         >

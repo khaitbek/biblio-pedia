@@ -15,13 +15,14 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { type CreateOptionProps, DropdownHeader } from "./create-option";
 
 export type AsyncSearchFetchArgs = {
   search: string;
   signal: AbortSignal;
 };
 
-export type AsyncSearchDropdownProps<T> = {
+type BaseProps<T> = {
   /** Selected option's stable value (string). Pass `null` for unselected. */
   value: string | null;
   /**
@@ -53,7 +54,10 @@ export type AsyncSearchDropdownProps<T> = {
   className?: string;
   contentClassName?: string;
   id?: string;
+  label?: React.ReactNode;
 };
+
+export type AsyncSearchDropdownProps<T> = BaseProps<T> & CreateOptionProps<T>;
 
 /**
  * Generic async-searchable dropdown. Keeps no opinions about the data shape
@@ -63,26 +67,29 @@ export type AsyncSearchDropdownProps<T> = {
  * Server-side search: `shouldFilter={false}` on `Command` so cmdk doesn't
  * filter the page-load it just received from the API.
  */
-export function AsyncSearchDropdown<T>({
-  value,
-  onChange,
-  fetchPage,
-  getOptionValue,
-  getOptionLabel,
-  renderOption,
-  initialItem,
-  placeholder = "Select...",
-  searchPlaceholder = "Search...",
-  emptyText = "No results",
-  loadingText = "Loading...",
-  debounceMs = 250,
-  disabled,
-  invalid,
-  className,
-  contentClassName,
-  id,
-}: AsyncSearchDropdownProps<T>) {
+export function AsyncSearchDropdown<T>(props: AsyncSearchDropdownProps<T>) {
+  const {
+    value,
+    onChange,
+    fetchPage,
+    getOptionValue,
+    getOptionLabel,
+    renderOption,
+    initialItem,
+    placeholder = "Select...",
+    searchPlaceholder = "Search...",
+    emptyText = "No results",
+    loadingText = "Loading...",
+    debounceMs = 250,
+    disabled,
+    invalid,
+    className,
+    contentClassName,
+    id,
+    label: fieldLabel,
+  } = props;
   const [open, setOpen] = React.useState(false);
+  const [created, setCreated] = React.useState<T | null>(null);
   const [search, setSearch] = React.useState("");
   const [items, setItems] = React.useState<T[]>([]);
   const [loading, setLoading] = React.useState(false);
@@ -178,15 +185,38 @@ export function AsyncSearchDropdown<T>({
   // Prepend `initialItem` to results when it isn't in the current page so the
   // selected value is always pickable (e.g. inactive entity, page-2 entry).
   const merged = React.useMemo<T[]>(() => {
-    if (!initialItem) return items;
-    const initialValue = getOptionValue(initialItem);
-    if (items.some((it) => getOptionValue(it) === initialValue)) return items;
-    return [initialItem, ...items];
-  }, [items, initialItem, getOptionValue]);
+    const result = [...items];
+    for (const extra of [initialItem, created]) {
+      if (!extra) continue;
+      const extraValue = getOptionValue(extra);
+      if (!result.some((it) => getOptionValue(it) === extraValue))
+        result.unshift(extra);
+    }
+    return result;
+  }, [items, initialItem, created, getOptionValue]);
 
   const label = selected ? getOptionLabel(selected) : "";
 
-  return (
+  async function refetch() {
+    const next = await fetchPageRef
+      .current({ search: "", signal: new AbortController().signal })
+      .catch(() => null);
+    if (next) setItems(next);
+  }
+
+  async function handleCreate() {
+    if (!props.shouldProvideCreateOption) return;
+    setOpen(false);
+    const entity = await props.handleCreateNewEntity();
+    if (!entity) return;
+    setCreated(entity);
+    setSelected(entity);
+    setSearch("");
+    void refetch();
+    onChange(getOptionValue(entity), entity);
+  }
+
+  const dropdown = (
     <Popover open={open} onOpenChange={(o) => !disabled && setOpen(o)}>
       <PopoverTrigger asChild>
         <Button
@@ -252,5 +282,22 @@ export function AsyncSearchDropdown<T>({
         </Command>
       </PopoverContent>
     </Popover>
+  );
+
+  if (!fieldLabel && !props.shouldProvideCreateOption) return dropdown;
+
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <DropdownHeader
+        id={id}
+        label={fieldLabel}
+        createButtonLabel={
+          props.shouldProvideCreateOption ? props.createButtonLabel : undefined
+        }
+        onCreate={handleCreate}
+        disabled={disabled}
+      />
+      {dropdown}
+    </div>
   );
 }

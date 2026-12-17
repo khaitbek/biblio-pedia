@@ -6,7 +6,7 @@ import { FormFields } from "../model/schema";
 export async function mutate(data: FormFields) {
   const result = await createCategoryUseCase.execute(data);
   if (result.isErr()) {
-    return { success: false, error: result.error };
+    return { success: false as const, error: result.error };
   }
-  return { success: true, category: result.value };
+  return { success: true as const, category: result.value };
 }

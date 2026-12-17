@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/widgets/sidebar";
+import { QuickCreateSheet } from "@/features/quick-create/ui/sheet";
 import { isStaff } from "@/core/domain/entities/user";
 import { getCurrentUser } from "@/lib/current-user";
 
@@ -30,6 +31,7 @@ export default async function AdminLayout({
           <div className="p-6 w-full">{children}</div>
         </main>
         {sheet}
+        <QuickCreateSheet />
       </SidebarProvider>
     </>
   );

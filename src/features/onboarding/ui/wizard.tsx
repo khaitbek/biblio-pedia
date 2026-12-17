@@ -90,6 +90,10 @@ export function OnboardingWizard({
     }
   }
 
+  function goNext() {
+    setStepIndex((idx) => Math.min(idx + 1, STEPS.length - 1));
+  }
+
   function finish() {
     router.push(next as never);
     router.refresh();
@@ -144,13 +148,11 @@ export function OnboardingWizard({
             {count} selected
           </span>
           {!isLast && (
-            <Button variant="outline" onClick={finish}>
-              Skip for now
+            <Button variant="outline" onClick={goNext}>
+              Skip
             </Button>
           )}
-          <Button
-            onClick={() => (isLast ? finish() : setStepIndex((idx) => idx + 1))}
-          >
+          <Button onClick={() => (isLast ? finish() : goNext())}>
             {isLast ? "Finish" : "Continue"}
           </Button>
         </div>
