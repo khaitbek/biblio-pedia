@@ -14,11 +14,11 @@ interface Props {
 
 export function BookList({ books }: Props) {
   return books.map((book) => (
-    <BookRoot key={book.id} bookId={book.id} className="max-w-75 h-75">
+    <BookRoot key={book.id} bookId={book.id} className="max-w-75">
       <BookCover recommendationCount={book.recommendations.length} src={book.coverImage} alt={book.title} />
       <BookContent>
-        <Link href={`/books/${book.id}`}>
-          <BookTitle>{book.title}</BookTitle>
+        <Link href={`/books/${book.id}`} className="block w-full min-w-0">
+          <BookTitle title={book.title}>{book.title}</BookTitle>
         </Link>
         <BookAuthor author={book.author} />
       </BookContent>

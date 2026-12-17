@@ -94,7 +94,7 @@ export function BookTitle({
   return (
     <TypographyH3
       className={cn(
-        "w-full truncate text-xl font-medium text-[#2b659b]",
+        "w-full line-clamp-2 break-words text-xl font-medium leading-snug text-[#2b659b]",
         className,
       )}
       {...props}

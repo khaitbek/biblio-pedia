@@ -15,13 +15,14 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { type CreateOptionProps, DropdownHeader } from "./create-option";
 
 export type AsyncSearchFetchArgs = {
   search: string;
   signal: AbortSignal;
 };
 
-export type AsyncSearchMultiDropdownProps<T> = {
+type BaseProps<T> = {
   /** Selected options' stable values (strings). */
   value: string[];
   /**
@@ -52,28 +53,36 @@ export type AsyncSearchMultiDropdownProps<T> = {
   id?: string;
   /** Max labels to display before summarizing */
   maxDisplay?: number;
+  label?: React.ReactNode;
 };
 
-export function AsyncSearchMultiDropdown<T>({
-  value,
-  onChange,
-  fetchPage,
-  getOptionValue,
-  getOptionLabel,
-  renderOption,
-  initialItems = [],
-  placeholder = "Select...",
-  searchPlaceholder = "Search...",
-  emptyText = "No results",
-  loadingText = "Loading...",
-  debounceMs = 250,
-  disabled,
-  invalid,
-  className,
-  contentClassName,
-  id,
-  maxDisplay = 3,
-}: AsyncSearchMultiDropdownProps<T>) {
+export type AsyncSearchMultiDropdownProps<T> = BaseProps<T> &
+  CreateOptionProps<T>;
+
+export function AsyncSearchMultiDropdown<T>(
+  props: AsyncSearchMultiDropdownProps<T>,
+) {
+  const {
+    value,
+    onChange,
+    fetchPage,
+    getOptionValue,
+    getOptionLabel,
+    renderOption,
+    initialItems = [],
+    placeholder = "Select...",
+    searchPlaceholder = "Search...",
+    emptyText = "No results",
+    loadingText = "Loading...",
+    debounceMs = 250,
+    disabled,
+    invalid,
+    className,
+    contentClassName,
+    id,
+    maxDisplay = 3,
+    label: fieldLabel,
+  } = props;
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = React.useState("");
   const [items, setItems] = React.useState<T[]>([]);
@@ -113,7 +122,9 @@ export function AsyncSearchMultiDropdown<T>({
   }, [fetchPage]);
 
   // Keep track of item objects for selected values
-  const [selectedItemsMap, setSelectedItemsMap] = React.useState<Map<string, T>>(() => {
+  const [selectedItemsMap, setSelectedItemsMap] = React.useState<
+    Map<string, T>
+  >(() => {
     const map = new Map<string, T>();
     initialItems.forEach((it) => map.set(getOptionValue(it), it));
     return map;
@@ -130,8 +141,8 @@ export function AsyncSearchMultiDropdown<T>({
           changed = true;
         }
       });
-      // Do not delete items from map even if they are not in `value`, 
-      // because we might still need them if they get re-selected. 
+      // Do not delete items from map even if they are not in `value`,
+      // because we might still need them if they get re-selected.
       // Actually, if we delete them, it's fine as long as we add them back on select.
       return changed ? next : prev;
     });
@@ -193,18 +204,39 @@ export function AsyncSearchMultiDropdown<T>({
     if (!isSelected) {
       nextItemsMap.set(itemValue, item);
     }
-    const nextItems = nextValue.map((v) => nextItemsMap.get(v)!).filter(Boolean);
+    const nextItems = nextValue
+      .map((v) => nextItemsMap.get(v)!)
+      .filter(Boolean);
 
     setSelectedItemsMap(nextItemsMap);
     onChange(nextValue, nextItems);
   };
+
+  async function refetch() {
+    const next = await fetchPageRef
+      .current({ search: "", signal: new AbortController().signal })
+      .catch(() => null);
+    if (next) setItems(next);
+  }
+
+  async function handleCreate() {
+    if (!props.shouldProvideCreateOption) return;
+    setOpen(false);
+    const entity = await props.handleCreateNewEntity();
+    if (!entity) return;
+    const entityValue = getOptionValue(entity);
+    setSearch("");
+    void refetch();
+    if (value.includes(entityValue)) return;
+    handleSelect(entityValue, entity);
+  }
 
   const selectedLabels = value.map((v) => {
     const it = selectedItemsMap.get(v);
     return it ? getOptionLabel(it) : v;
   });
 
-  return (
+  const dropdown = (
     <Popover open={open} onOpenChange={(o) => !disabled && setOpen(o)}>
       <PopoverTrigger asChild>
         <Button
@@ -268,7 +300,6 @@ export function AsyncSearchMultiDropdown<T>({
                   <CommandItem
                     key={v}
                     value={v}
-
                     className={cn(index > 0 ? "mt-1" : "")}
                     onSelect={() => handleSelect(v, item)}
                   >
@@ -278,7 +309,7 @@ export function AsyncSearchMultiDropdown<T>({
                           "flex items-center justify-center size-4 border rounded-sm shrink-0",
                           isSelected
                             ? "bg-primary border-primary text-primary-foreground"
-                            : "border-primary"
+                            : "border-primary",
                         )}
                       >
                         {isSelected && <CheckIcon className="size-3" />}
@@ -297,5 +328,22 @@ export function AsyncSearchMultiDropdown<T>({
         </Command>
       </PopoverContent>
     </Popover>
+  );
+
+  if (!fieldLabel && !props.shouldProvideCreateOption) return dropdown;
+
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <DropdownHeader
+        id={id}
+        label={fieldLabel}
+        createButtonLabel={
+          props.shouldProvideCreateOption ? props.createButtonLabel : undefined
+        }
+        onCreate={handleCreate}
+        disabled={disabled}
+      />
+      {dropdown}
+    </div>
   );
 }

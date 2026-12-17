@@ -1,4 +1,5 @@
 import type {
+  CatalogueReferences,
   CreateAuthorPayload,
   CreatePayload,
   GetAllPayload,
@@ -9,7 +10,7 @@ import type {
 import type { User } from "@/core/domain/entities/user";
 import { and, desc, eq, ilike, arrayOverlaps, sql } from "drizzle-orm";
 import { db } from "./index";
-import { recommendations, users } from "./schema";
+import { books, recommendations, users } from "./schema";
 import { type Result, ResultAsync } from "neverthrow";
 import type { PaginatedResponse } from "@/core/application/types/paginatinated-response";
 import {
@@ -128,6 +129,37 @@ export class DrizzleUserRepository<TUser>
       err instanceof Error
         ? err.message
         : `updateById() method failed in DrizzleUserRepository: ${err}`,
+    );
+  }
+
+  async deleteById(id: User["id"]): Promise<Result<void, string>> {
+    return await ResultAsync.fromThrowable(async () => {
+      const deleted = await db
+        .delete(users)
+        .where(eq(users.id, id))
+        .returning({ id: users.id });
+      if (deleted.length === 0)
+        throw new Error(`Failed to find user with the ID: ${id}`);
+    })().mapErr((err) =>
+      err instanceof Error
+        ? err.message
+        : `deleteById() method failed in DrizzleUserRepository: ${err}`,
+    );
+  }
+
+  async countCatalogueReferences(
+    id: User["id"],
+  ): Promise<Result<CatalogueReferences, string>> {
+    return await ResultAsync.fromThrowable(async () => {
+      const [bookCount, recommendationCount] = await Promise.all([
+        db.$count(books, eq(books.authorId, id)),
+        db.$count(recommendations, eq(recommendations.authorId, id)),
+      ]);
+      return { books: bookCount, recommendations: recommendationCount };
+    })().mapErr((err) =>
+      err instanceof Error
+        ? err.message
+        : `countCatalogueReferences() method failed in DrizzleUserRepository: ${err}`,
     );
   }
 

@@ -18,7 +18,7 @@ export async function mutate(data: FormFields) {
   );
   if (uploadResult.isErr()) {
     return {
-      success: false,
+      success: false as const,
       error: uploadResult.error,
     };
   }

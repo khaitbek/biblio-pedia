@@ -16,9 +16,11 @@ import { toast } from "sonner";
 import { mutate } from "../api/mutation";
 import { FormFields, formSchema } from "../model/schema";
 import { useQueryClient } from "@tanstack/react-query";
+import type { Category } from "@/core/domain/entities/category";
 
 interface Props {
-  onSuccess?: () => void;
+  onSuccess?: (category: Category) => void;
+  onCancel?: () => void;
 }
 
 export function Form(props: Props) {
@@ -44,13 +46,13 @@ export function Form(props: Props) {
       queryKey: ["categories"],
     });
     toast.success(
-      `Category "${response.category?.name}" created successfully!`,
+      `Category "${response.category.name}" created successfully!`,
       {
         icon: <CheckCircle2 className="h-5 w-5 text-emerald-500" />,
       },
     );
     form.reset();
-    props.onSuccess?.();
+    props.onSuccess?.(response.category);
   }
 
   return (
@@ -97,7 +99,8 @@ export function Form(props: Props) {
           className="w-full sm:w-auto"
           onClick={() => {
             form.reset();
-            router.push("/admin");
+            if (props.onCancel) props.onCancel();
+            else router.push("/admin");
           }}
           disabled={isSubmitting}
         >

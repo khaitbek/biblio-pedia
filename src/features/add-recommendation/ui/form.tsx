@@ -21,6 +21,7 @@ import type { User } from "@/core/domain/entities/user";
 import type { Book } from "@/core/domain/entities/book";
 import { Textarea } from "@/components/ui/textarea";
 import { searchBooks, searchUsersAction } from "../api/query";
+import { openQuickCreate } from "@/features/quick-create";
 
 interface Props {
   onSuccess?: () => void;
@@ -57,16 +58,14 @@ export function Form(props: Props) {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldContent>
-                <FieldLabel htmlFor="author">
-                  Select the author of the recommendation
-                </FieldLabel>
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </FieldContent>
               <AsyncSearchDropdown<User>
                 id="author"
+                label="Select the author of the recommendation"
+                shouldProvideCreateOption
+                createButtonLabel="New influencer"
+                handleCreateNewEntity={() =>
+                  openQuickCreate("create-new-influencer")
+                }
                 value={field.value || null}
                 onChange={(val) => field.onChange(val)}
                 fetchPage={async ({ search }) => {
@@ -81,6 +80,7 @@ export function Form(props: Props) {
                 placeholder="Select author"
                 invalid={fieldState.invalid}
               />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
         />
@@ -92,14 +92,12 @@ export function Form(props: Props) {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldContent>
-                <FieldLabel htmlFor="author">Select the book</FieldLabel>
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </FieldContent>
               <AsyncSearchDropdown<Book>
-                id="author"
+                id="book"
+                label="Select the book"
+                shouldProvideCreateOption
+                createButtonLabel="New book"
+                handleCreateNewEntity={() => openQuickCreate("create-new-book")}
                 value={field.value || null}
                 onChange={(val) => field.onChange(val)}
                 fetchPage={async ({ search }) => {
@@ -121,6 +119,7 @@ export function Form(props: Props) {
                 placeholder="Select a book"
                 invalid={fieldState.invalid}
               />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
         />

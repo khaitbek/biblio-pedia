@@ -10,7 +10,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { AsyncSearchMultiDropdown } from "@/components/widgets/async-search-dropdown/ui/multi-select";
 import { Textarea } from "@/components/ui/textarea";
-import { ROLE_LABELS, USER_ROLES } from "@/core/domain/entities/user";
+import {
+  ROLE_LABELS,
+  USER_ROLES,
+  type User,
+} from "@/core/domain/entities/user";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CopyIcon, FileSearchIcon, Loader2, XIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -21,7 +25,9 @@ import { type FormFields, formSchema } from "../model/schema";
 import { useQueryClient } from "@tanstack/react-query";
 
 interface Props {
-  onSuccess?: () => void;
+  onSuccess?: (user: User) => void;
+  onCancel?: () => void;
+  defaultRoles?: FormFields["role"];
 }
 
 export function Form(props: Props) {
@@ -35,7 +41,7 @@ export function Form(props: Props) {
       email: null,
       bio: "",
       industry: "",
-      role: ["USER"],
+      role: props.defaultRoles ?? ["USER"],
     },
   });
 
@@ -55,7 +61,7 @@ export function Form(props: Props) {
     });
     toast.success(`User "${response.user.name}" created successfully!`);
     form.reset();
-    props.onSuccess?.();
+    props.onSuccess?.(response.user);
   }
 
   return (
@@ -229,7 +235,8 @@ export function Form(props: Props) {
           className="w-full sm:w-auto"
           onClick={() => {
             form.reset();
-            router.push("/admin/users");
+            if (props.onCancel) props.onCancel();
+            else router.push("/admin/users");
           }}
           disabled={isSubmitting}
         >

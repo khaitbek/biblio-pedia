@@ -13,12 +13,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { AsyncSearchMultiDropdown } from "@/components/widgets/async-search-dropdown/ui/multi-select";
 import { AsyncSearchDropdown } from "@/components/widgets/async-search-dropdown/ui/widget";
 import { Widget as ImageUploadWidget } from "@/components/widgets/image-upload/ui/widget";
-import { Category } from "@/core/domain/entities/category";
-import { User } from "@/core/domain/entities/user";
+import type { Book } from "@/core/domain/entities/book";
+import type { Category } from "@/core/domain/entities/category";
+import type { User } from "@/core/domain/entities/user";
+import { openQuickCreate } from "@/features/quick-create";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { searchCategoriesAction, searchUsersAction } from "../api/actions";
@@ -28,7 +29,7 @@ import { FormFields, formSchema } from "../model/schema";
 interface Props {
   authors: User[];
   categories: Category[];
-  onSuccess?: () => void;
+  onSuccess?: (book: Book) => void;
 }
 
 export function Form(props: Props) {
@@ -40,25 +41,27 @@ export function Form(props: Props) {
         ...fields,
       });
       if (result.success === false) {
-        return toast.error(result.error);
+        toast.error(result.error);
+        return;
       }
       queryClient.invalidateQueries({
         queryKey: ["books"],
       });
       form.reset();
-      toast.success("Successfully added!");
-      props.onSuccess?.();
+      toast.success(`Book "${result.data.title}" added successfully!`);
+      props.onSuccess?.(result.data);
     },
   });
   const form = useForm<FormFields>({
     resolver: zodResolver(formSchema),
-    mode: "all",
+    mode: "onSubmit",
+    reValidateMode: "onChange",
     defaultValues: {
       authorId: undefined,
       categoryIds: [],
       coverImage: undefined,
-      description: undefined,
-      title: undefined,
+      description: "",
+      title: "",
     },
   });
 
@@ -107,16 +110,14 @@ export function Form(props: Props) {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldContent>
-                <FieldLabel htmlFor="author">
-                  Select the author of the book
-                </FieldLabel>
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </FieldContent>
               <AsyncSearchDropdown<User>
                 id="author"
+                label="Select the author of the book"
+                shouldProvideCreateOption
+                createButtonLabel="New author"
+                handleCreateNewEntity={() =>
+                  openQuickCreate("create-new-author")
+                }
                 value={field.value || null}
                 onChange={(val) => field.onChange(val)}
                 fetchPage={async ({ search }) => {
@@ -132,6 +133,7 @@ export function Form(props: Props) {
                 invalid={fieldState.invalid}
                 initialItem={props.authors.find((a) => a.id === field.value)}
               />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
         />
@@ -141,16 +143,14 @@ export function Form(props: Props) {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldContent>
-                <FieldLabel htmlFor="category">
-                  Select categories for the book
-                </FieldLabel>
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </FieldContent>
               <AsyncSearchMultiDropdown<Category>
                 id="category"
+                label="Select categories for the book"
+                shouldProvideCreateOption
+                createButtonLabel="New category"
+                handleCreateNewEntity={() =>
+                  openQuickCreate("create-new-category")
+                }
                 value={field.value || []}
                 onChange={(val) => field.onChange(val)}
                 fetchPage={async ({ search }) => {
@@ -164,6 +164,7 @@ export function Form(props: Props) {
                   field.value?.includes(c.id),
                 )}
               />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
         />

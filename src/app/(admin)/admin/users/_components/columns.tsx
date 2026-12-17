@@ -7,6 +7,10 @@ import {
 } from "@/core/domain/entities/user";
 import { formatHttpDate } from "@/lib/utils";
 import type { ColumnDef } from "@tanstack/react-table";
+import { Pen, Trash } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { type ManagedUser, useEditUserStore } from "@/features/edit-user";
+import { useDeleteUserStore } from "@/features/delete-user";
 
 export const columns: ColumnDef<User>[] = [
   {
@@ -76,3 +80,31 @@ export const columns: ColumnDef<User>[] = [
     cell: ({ row }) => formatHttpDate(row.original.createdAt),
   },
 ];
+
+export const actionsColumn: ColumnDef<User> = {
+  id: "actions",
+  header: "Actions",
+  cell: ({ row }) => {
+    const user = row.original as unknown as ManagedUser;
+    return (
+      <div className="flex items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => useEditUserStore.getState().open({ user })}
+        >
+          <Pen />
+          Edit
+        </Button>
+        <Button
+          variant="destructive"
+          size="sm"
+          onClick={() => useDeleteUserStore.getState().open({ user })}
+        >
+          <Trash />
+          Delete
+        </Button>
+      </div>
+    );
+  },
+};

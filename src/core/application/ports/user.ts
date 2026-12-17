@@ -26,6 +26,11 @@ export interface UpdateByIdPayload {
   update: Partial<Omit<User, "id" | "createdAt" | "updatedAt">>;
 }
 
+export type CatalogueReferences = {
+  books: number;
+  recommendations: number;
+};
+
 export interface SearchByNamePayload {
   name: string;
   limit?: number;
@@ -42,6 +47,10 @@ export interface UserRepository<TUser> {
   ): Promise<Result<(User & TUser)[], string>>;
   create(person: CreatePayload): Promise<Result<User & TUser, string>>;
   updateById(payload: UpdateByIdPayload): Promise<Result<User & TUser, string>>;
+  deleteById(id: User["id"]): Promise<Result<void, string>>;
+  countCatalogueReferences(
+    id: User["id"],
+  ): Promise<Result<CatalogueReferences, string>>;
   searchByName(
     payload: SearchByNamePayload,
   ): Promise<Result<(User & TUser)[], string>>;

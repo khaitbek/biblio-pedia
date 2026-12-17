@@ -17,6 +17,9 @@ import { UploadNewImageUseCase } from "./core/use-cases/UploadNewImage";
 import { BetterAuthRepository } from "./infrastructure/api/better-auth/auth";
 import { BetterAuthSessionAdapter } from "./infrastructure/api/better-auth/session";
 import { StaffSessionAdapter } from "./infrastructure/api/better-auth/staff-session";
+import { AdminSessionAdapter } from "./infrastructure/api/better-auth/admin-session";
+import { EditUserUseCase } from "./core/use-cases/EditUser";
+import { DeleteUserUseCase } from "./core/use-cases/DeleteUser";
 import { DrizzleCategoryRepository } from "./infrastructure/api/db/category";
 import {
   DrizzleAuthorRepository,
@@ -65,6 +68,7 @@ export const libraryRepository = new DrizzleLibraryRepository();
 export const sessionAdapter = new BetterAuthSessionAdapter(userRepository);
 /** Admin/editor sessions only: guards everything that changes the catalogue. */
 export const staffSessionAdapter = new StaffSessionAdapter(sessionAdapter);
+export const adminSessionAdapter = new AdminSessionAdapter(sessionAdapter);
 
 // initialize third-party services
 export const imageUploadService = new ImageKitImageUploadService();
@@ -90,6 +94,14 @@ export const addNewAuthorUseCase = new AddNewAuthorUseCase(
 export const addNewUserUseCase = new AddNewUserUseCase(
   userRepository,
   staffSessionAdapter,
+);
+export const editUserUseCase = new EditUserUseCase(
+  userRepository,
+  adminSessionAdapter,
+);
+export const deleteUserUseCase = new DeleteUserUseCase(
+  userRepository,
+  adminSessionAdapter,
 );
 export const uploadUserImageUseCase = new UploadUserImageUseCase(
   userRepository,
