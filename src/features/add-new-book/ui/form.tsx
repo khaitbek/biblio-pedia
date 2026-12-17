@@ -54,13 +54,14 @@ export function Form(props: Props) {
   });
   const form = useForm<FormFields>({
     resolver: zodResolver(formSchema),
-    mode: "all",
+    mode: "onSubmit",
+    reValidateMode: "onChange",
     defaultValues: {
       authorId: undefined,
       categoryIds: [],
       coverImage: undefined,
-      description: undefined,
-      title: undefined,
+      description: "",
+      title: "",
     },
   });
 

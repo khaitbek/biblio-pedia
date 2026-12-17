@@ -8,6 +8,7 @@ export const formSchema = bookSchema
     updatedAt: true,
   })
   .extend({
+    title: z.string().trim().min(1, "Title is required"),
     coverImage: z.instanceof(File),
     categoryIds: z
       .array(z.string())
