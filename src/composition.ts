@@ -47,7 +47,8 @@ import { ListCategoriesUseCase } from "./core/use-cases/ListCategories";
 import { DrizzleLibraryRepository } from "./infrastructure/api/db/library";
 import { AddToLibraryUseCase } from "./core/use-cases/AddToLibrary";
 import { RemoveFromLibraryUseCase } from "./core/use-cases/RemoveFromLibrary";
-import { GetLibraryStatusUseCase } from "./core/use-cases/GetLibraryStatus";
+import { SetReadingStatusUseCase } from "./core/use-cases/SetReadingStatus";
+import { GetReaderCountsUseCase } from "./core/use-cases/GetReaderCounts";
 import { GetMyLibraryUseCase } from "./core/use-cases/GetMyLibrary";
 import { DrizzleReviewRepository } from "./infrastructure/api/db/review";
 import { GetReviewsUseCase } from "./core/use-cases/GetReviews";
@@ -177,9 +178,12 @@ export const removeFromLibraryUseCase = new RemoveFromLibraryUseCase(
   libraryRepository,
   sessionAdapter,
 );
-export const getLibraryStatusUseCase = new GetLibraryStatusUseCase(
+export const setReadingStatusUseCase = new SetReadingStatusUseCase(
   libraryRepository,
   sessionAdapter,
+);
+export const getReaderCountsUseCase = new GetReaderCountsUseCase(
+  libraryRepository,
 );
 export const getMyLibraryUseCase = new GetMyLibraryUseCase(
   libraryRepository,

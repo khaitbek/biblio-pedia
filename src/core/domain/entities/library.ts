@@ -36,9 +36,21 @@ export const LIBRARY_LIST_LABELS: Record<LibraryList, string> = {
   FAVOURITE_INFLUENCERS: "Favourite influencers",
 };
 
+export const READING_STATUSES = ["TO_READ", "READING"] as const;
+export type ReadingStatus = (typeof READING_STATUSES)[number];
+
+export const READING_STATUS_LABELS: Record<ReadingStatus, string> = {
+  TO_READ: "To read",
+  READING: "Reading",
+};
+
+export type ReadingListEntry = { book: BookSummary; status: ReadingStatus };
+
+export type ReaderCounts = Record<ReadingStatus, number>;
+
 /** Everything a user has collected, newest first in each list. */
 export type Library = {
-  readingList: BookSummary[];
+  readingList: ReadingListEntry[];
   favouriteAuthors: Person[];
   favouriteInfluencers: Person[];
 };

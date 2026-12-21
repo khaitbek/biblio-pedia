@@ -217,7 +217,7 @@ export function AsyncSearchDropdown<T>(props: AsyncSearchDropdownProps<T>) {
   }
 
   const dropdown = (
-    <Popover open={open} onOpenChange={(o) => !disabled && setOpen(o)}>
+    <Popover modal open={open} onOpenChange={(o) => !disabled && setOpen(o)}>
       <PopoverTrigger asChild>
         <Button
           id={id}

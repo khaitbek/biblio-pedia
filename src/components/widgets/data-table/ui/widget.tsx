@@ -157,6 +157,9 @@ export function DataTable<TData, TValue>(props: DataTableProps<TData, TValue>) {
         table={table}
         pageIndex={props.withPagination ? props.page : 0}
         pageSize={props.withPagination ? props.perPage : props.data.length}
+        totalData={
+          props.withPagination ? props.totalData : props.data.length
+        }
         pageCount={
           props.withPagination ? Math.ceil(props.totalData / props.perPage) : 1
         }

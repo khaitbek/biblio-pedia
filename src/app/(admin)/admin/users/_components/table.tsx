@@ -3,7 +3,7 @@
 import { DataTable } from "@/components/widgets/data-table";
 import { DebouncedInput } from "@/components/ui/debounced-input";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { getAllUsers } from "../_actions/query";
 import { actionsColumn, columns } from "./columns";
@@ -35,6 +35,7 @@ export function Table({ canManage }: { canManage: boolean }) {
   );
 
   const query = useQuery({
+    placeholderData: keepPreviousData,
     queryKey: ["users", page, pageSize, search, roleFilter],
     queryFn: async () => {
       const result = await getAllUsers({
@@ -118,10 +119,10 @@ export function Table({ canManage }: { canManage: boolean }) {
         loading={query.isFetching}
         columns={canManage ? [...columns, actionsColumn] : columns}
         error={query.isError ? query.error.message : null}
-        data={query.data ?? []}
+        data={query.data?.data ?? []}
         page={page}
         perPage={pageSize}
-        totalData={query.data?.length ?? 0}
+        totalData={query.data?.total ?? 0}
         onPaginationChange={(state) => {
           setPage(state.pageIndex);
           setPageSize(state.pageSize);

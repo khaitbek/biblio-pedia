@@ -13,7 +13,10 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import { FAVOURITE_KINDS } from "@/core/domain/entities/library";
+import {
+  FAVOURITE_KINDS,
+  READING_STATUSES,
+} from "@/core/domain/entities/library";
 import {
   MAX_RATING,
   MIN_RATING,
@@ -23,6 +26,7 @@ import { type ImageCredit, USER_ROLES } from "@/core/domain/entities/user";
 
 export const roleEnum = pgEnum("user_role", USER_ROLES);
 export const favouriteKindEnum = pgEnum("favourite_kind", FAVOURITE_KINDS);
+export const readingStatusEnum = pgEnum("reading_status", READING_STATUSES);
 export const reviewTargetEnum = pgEnum("review_target", REVIEW_TARGET_KINDS);
 
 export const categories = pgTable("categories", {
@@ -151,11 +155,13 @@ export const readingListItems = pgTable(
     bookId: uuid("book_id")
       .notNull()
       .references(() => books.id, { onDelete: "cascade" }),
+    status: readingStatusEnum("status").notNull().default("TO_READ"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (t) => [
     primaryKey({ columns: [t.userId, t.bookId] }),
     index("reading_list_items_user_id_idx").on(t.userId),
+    index("reading_list_items_book_id_idx").on(t.bookId),
   ],
 );
 
