@@ -14,7 +14,10 @@ import type { Person } from "@/core/domain/entities/person";
 import { isStaff } from "@/core/domain/entities/user";
 import { BookCard } from "@/features/explore-books";
 import { PersonCard } from "@/features/explore-people";
-import { RemoveFromLibraryButton } from "@/features/save-to-library";
+import {
+  ReadingStatusSelect,
+  RemoveFromLibraryButton,
+} from "@/features/save-to-library";
 import { SignOutButton } from "@/features/sign-out";
 import { getCurrentUser } from "@/lib/current-user";
 import { onboardingHref } from "@/lib/routes";
@@ -74,14 +77,26 @@ export default async function ProfilePage() {
           empty={<EmptyList href="/books" cta="Browse books" />}
         >
           <BooksGrid>
-            {readingList.map((book) => (
-              <div key={book.id} className="group relative">
-                <RemoveFromLibraryButton
-                  list="READING_LIST"
-                  targetId={book.id}
-                  name={book.title}
+            {readingList.map(({ book, status }) => (
+              <div
+                key={book.id}
+                className="group flex min-w-0 flex-col justify-between gap-3"
+              >
+                <BookCard
+                  book={book}
+                  action={
+                    <RemoveFromLibraryButton
+                      list="READING_LIST"
+                      targetId={book.id}
+                      name={book.title}
+                    />
+                  }
                 />
-                <BookCard book={book} />
+                <ReadingStatusSelect
+                  bookId={book.id}
+                  name={book.title}
+                  status={status}
+                />
               </div>
             ))}
           </BooksGrid>

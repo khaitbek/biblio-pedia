@@ -1,4 +1,4 @@
-import { ImageIcon } from "lucide-react";
+import { Bookmark, BookOpen, ImageIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { ExpandableText } from "@/components/ui/expandable-text";
 import { PersonAvatar } from "@/components/widgets/person-avatar";
 import type { Book } from "@/core/domain/entities/book";
+import type { ReaderCounts } from "@/core/domain/entities/library";
 import type { User } from "@/core/domain/entities/user";
 import { personHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -19,6 +20,7 @@ const MOBILE_STACK_SIZE = 3;
 export function Widget({
   book,
   recommenders,
+  readers,
   actions,
 }: {
   book: Book;
@@ -26,6 +28,7 @@ export function Widget({
   actions?: ReactNode;
   /** Who recommends the book, most relevant first. Without it only the count shows. */
   recommenders?: Recommender[];
+  readers?: ReaderCounts;
 }) {
   const count = recommenders?.length ?? book.recommendations.length;
 
@@ -95,6 +98,8 @@ export function Widget({
 
           <RecommendedBy count={count} recommenders={recommenders} />
 
+          {readers && <Readers readers={readers} />}
+
           {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
 
           {book.description && (
@@ -108,6 +113,27 @@ export function Widget({
         </div>
       </div>
     </div>
+  );
+}
+
+function Readers({ readers }: { readers: ReaderCounts }) {
+  return (
+    <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
+      <li className="flex items-center gap-2">
+        <Bookmark className="size-4" />
+        <span>
+          <span className="font-medium text-foreground">{readers.TO_READ}</span>{" "}
+          want to read
+        </span>
+      </li>
+      <li className="flex items-center gap-2">
+        <BookOpen className="size-4" />
+        <span>
+          <span className="font-medium text-foreground">{readers.READING}</span>{" "}
+          reading
+        </span>
+      </li>
+    </ul>
   );
 }
 

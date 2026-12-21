@@ -3,12 +3,15 @@ import { type Result, ResultAsync } from "neverthrow";
 import type {
   LibraryCommand,
   LibraryRepository,
+  ReadingStatusCommand,
 } from "@/core/application/ports/library";
 import type { BookSummary } from "@/core/domain/entities/book";
 import {
   favouriteKindOf,
   type Library,
   type LibraryIds,
+  type ReaderCounts,
+  type ReadingStatus,
 } from "@/core/domain/entities/library";
 import { toPerson } from "@/core/domain/entities/person";
 import type { User } from "@/core/domain/entities/user";
@@ -72,15 +75,38 @@ export class DrizzleLibraryRepository implements LibraryRepository {
     })().mapErr(toMessage("remove"));
   }
 
-  async has(command: LibraryCommand): Promise<Result<boolean, string>> {
+  async setReadingStatus({
+    userId,
+    bookId,
+    status,
+  }: ReadingStatusCommand): Promise<Result<void, string>> {
     return ResultAsync.fromThrowable(async () => {
-      const kind = favouriteKindOf(command.list);
-      const matches =
-        kind === null
-          ? await db.$count(readingListItems, readingListWhere(command))
-          : await db.$count(favouritePeople, favouriteWhere(command, kind));
-      return matches > 0;
-    })().mapErr(toMessage("has"));
+      const updated = await db
+        .update(readingListItems)
+        .set({ status })
+        .where(
+          and(
+            eq(readingListItems.userId, userId),
+            eq(readingListItems.bookId, bookId),
+          ),
+        )
+        .returning({ bookId: readingListItems.bookId });
+      if (updated.length === 0)
+        throw new Error("This book is not in your Reading List");
+    })().mapErr(toMessage("setReadingStatus"));
+  }
+
+  async countReaders(bookId: string): Promise<Result<ReaderCounts, string>> {
+    return ResultAsync.fromThrowable(async () => {
+      const rows = await db
+        .select({ status: readingListItems.status, count: count() })
+        .from(readingListItems)
+        .where(eq(readingListItems.bookId, bookId))
+        .groupBy(readingListItems.status);
+      const countOf = (status: ReadingStatus) =>
+        rows.find((row) => row.status === status)?.count ?? 0;
+      return { TO_READ: countOf("TO_READ"), READING: countOf("READING") };
+    })().mapErr(toMessage("countReaders"));
   }
 
   async findIds(userId: string): Promise<Result<LibraryIds, string>> {
@@ -149,14 +175,14 @@ export class DrizzleLibraryRepository implements LibraryRepository {
           .map((row) => toPerson(row.person as unknown as User));
 
       return {
-        readingList: books.map(
-          ({ book }) =>
-            ({
-              ...book,
-              categories: book.categories.map((c) => c.category),
-              recommendationCount: countByBook.get(book.id) ?? 0,
-            }) as unknown as BookSummary,
-        ),
+        readingList: books.map(({ book, status }) => ({
+          status,
+          book: {
+            ...book,
+            categories: book.categories.map((c) => c.category),
+            recommendationCount: countByBook.get(book.id) ?? 0,
+          } as unknown as BookSummary,
+        })),
         favouriteAuthors: toPeople("AUTHOR"),
         favouriteInfluencers: toPeople("INFLUENCER"),
       };

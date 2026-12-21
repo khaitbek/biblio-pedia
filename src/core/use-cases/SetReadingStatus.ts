@@ -1,19 +1,21 @@
 import { err, type Result } from "neverthrow";
 import type { LibraryRepository } from "../application/ports/library";
 import type { SessionPort } from "../application/ports/session";
-import type { LibraryItemRef } from "../domain/entities/library";
+import type { ReadingStatus } from "../domain/entities/library";
 
-/** Whether the signed-in user already has the item on the list. */
-export class GetLibraryStatusUseCase {
+export class SetReadingStatusUseCase {
   constructor(
     private readonly libraryRepository: LibraryRepository,
     private readonly sessionAdapter: SessionPort,
   ) {}
 
-  async execute(item: LibraryItemRef): Promise<Result<boolean, string>> {
+  async execute(item: {
+    bookId: string;
+    status: ReadingStatus;
+  }): Promise<Result<void, string>> {
     const session = await this.sessionAdapter.getSession();
     if (session.isErr()) return err(session.error);
-    return this.libraryRepository.has({
+    return this.libraryRepository.setReadingStatus({
       ...item,
       userId: session.value.userId,
     });

@@ -4,17 +4,26 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
   addToLibraryUseCase,
-  getLibraryStatusUseCase,
+  getMyLibraryUseCase,
   removeFromLibraryUseCase,
+  setReadingStatusUseCase,
 } from "@/composition";
 import {
   LIBRARY_LISTS,
+  type LibraryIds,
   type LibraryItemRef,
+  READING_STATUSES,
+  type ReadingStatus,
 } from "@/core/domain/entities/library";
 
 const itemSchema = z.object({
   list: z.enum(LIBRARY_LISTS),
   targetId: z.uuid(),
+});
+
+const readingStatusSchema = z.object({
+  bookId: z.uuid(),
+  status: z.enum(READING_STATUSES),
 });
 
 type ActionResult = { success: true } | { success: false; error: string };
@@ -24,12 +33,17 @@ function parse(item: LibraryItemRef) {
   return parsed.success ? parsed.data : null;
 }
 
+function revalidateItem({ list, targetId }: LibraryItemRef) {
+  revalidatePath("/profile");
+  if (list === "READING_LIST") revalidatePath(`/books/${targetId}`);
+}
+
 export async function addToLibrary(item: LibraryItemRef): Promise<ActionResult> {
   const valid = parse(item);
   if (!valid) return { success: false, error: "Invalid item" };
   const result = await addToLibraryUseCase.execute(valid);
   if (result.isErr()) return { success: false, error: result.error };
-  revalidatePath("/profile");
+  revalidateItem(valid);
   return { success: true };
 }
 
@@ -40,14 +54,24 @@ export async function removeFromLibrary(
   if (!valid) return { success: false, error: "Invalid item" };
   const result = await removeFromLibraryUseCase.execute(valid);
   if (result.isErr()) return { success: false, error: result.error };
-  revalidatePath("/profile");
+  revalidateItem(valid);
   return { success: true };
 }
 
-/** False when signed out, so callers can treat it as "not added yet". */
-export async function isInLibrary(item: LibraryItemRef): Promise<boolean> {
-  const valid = parse(item);
-  if (!valid) return false;
-  const result = await getLibraryStatusUseCase.execute(valid);
-  return result.unwrapOr(false);
+export async function setReadingStatus(input: {
+  bookId: string;
+  status: ReadingStatus;
+}): Promise<ActionResult> {
+  const parsed = readingStatusSchema.safeParse(input);
+  if (!parsed.success) return { success: false, error: "Invalid status" };
+  const result = await setReadingStatusUseCase.execute(parsed.data);
+  if (result.isErr()) return { success: false, error: result.error };
+  revalidatePath("/profile");
+  revalidatePath(`/books/${parsed.data.bookId}`);
+  return { success: true };
+}
+
+export async function getMyLibraryIds(): Promise<LibraryIds | null> {
+  const result = await getMyLibraryUseCase.ids();
+  return result.unwrapOr(null);
 }

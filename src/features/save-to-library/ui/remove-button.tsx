@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import type { LibraryItemRef } from "@/core/domain/entities/library";
 import { removeFromLibrary } from "../api/actions";
 import { BUTTON_LABELS } from "../model/labels";
-import { libraryKeys } from "../model/query";
+import { setCachedInLibrary } from "../model/query";
 
 /** Small "remove" control overlaid on a card in the user's own lists. */
 export function RemoveFromLibraryButton({
@@ -28,7 +28,7 @@ export function RemoveFromLibraryButton({
         toast.error(result.error);
         return;
       }
-      queryClient.setQueryData(libraryKeys.item({ list, targetId }), false);
+      setCachedInLibrary(queryClient, { list, targetId }, false);
       toast.success(`Removed ${name} from ${BUTTON_LABELS[list].toast}`);
       router.refresh();
     });

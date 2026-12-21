@@ -7,7 +7,7 @@ import { authClient } from "@/lib/auth-client";
 import { addToLibrary } from "../api/actions";
 import { BUTTON_LABELS } from "../model/labels";
 import { takePendingItem } from "../model/pending";
-import { libraryKeys } from "../model/query";
+import { libraryKeys, setCachedInLibrary } from "../model/query";
 
 /**
  * Saves what a visitor asked for before signing in, once they're signed in.
@@ -24,17 +24,17 @@ export function PendingItemApplier() {
     if (!pending) return;
 
     const item = { list: pending.list, targetId: pending.targetId };
-    queryClient.setQueryData(libraryKeys.item(item), true);
+    setCachedInLibrary(queryClient, item, true);
     addToLibrary(item).then((result) => {
       if (result.success)
         toast.success(
           `Added ${pending.name} to ${BUTTON_LABELS[pending.list].toast}`,
         );
       else {
-        queryClient.setQueryData(libraryKeys.item(item), false);
+        setCachedInLibrary(queryClient, item, false);
         toast.error(result.error);
       }
-      queryClient.invalidateQueries({ queryKey: libraryKeys.all });
+      queryClient.invalidateQueries({ queryKey: libraryKeys.ids });
     });
   }, [userId, queryClient]);
 

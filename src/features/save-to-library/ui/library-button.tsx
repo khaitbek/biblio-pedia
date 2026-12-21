@@ -8,10 +8,14 @@ import { Button } from "@/components/ui/button";
 import type { LibraryItemRef } from "@/core/domain/entities/library";
 import { authClient, refreshClientSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
-import { addToLibrary, isInLibrary, removeFromLibrary } from "../api/actions";
+import {
+  addToLibrary,
+  getMyLibraryIds,
+  removeFromLibrary,
+} from "../api/actions";
 import { BUTTON_LABELS } from "../model/labels";
 import { rememberPendingItem } from "../model/pending";
-import { libraryKeys } from "../model/query";
+import { libraryKeys, setCachedInLibrary } from "../model/query";
 import { SignInDialog } from "@/features/sign-in";
 
 /**
@@ -22,10 +26,12 @@ export function LibraryButton({
   list,
   targetId,
   name,
+  iconOnly = false,
   className,
 }: LibraryItemRef & {
   /** What's being saved, for messages, e.g. the book's title. */
   name: string;
+  iconOnly?: boolean;
   className?: string;
 }) {
   const item = { list, targetId };
@@ -36,11 +42,11 @@ export function LibraryButton({
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const status = useQuery({
-    queryKey: libraryKeys.item(item),
-    queryFn: () => isInLibrary(item),
+    queryKey: libraryKeys.ids,
+    queryFn: () => getMyLibraryIds(),
     enabled: signedIn,
   });
-  const added = signedIn && status.data === true;
+  const added = signedIn && Boolean(status.data?.[list].includes(targetId));
 
   const toggle = useMutation({
     mutationFn: async (add: boolean) => {
@@ -48,7 +54,7 @@ export function LibraryButton({
       if (!result.success) throw new Error(result.error);
       return add;
     },
-    onMutate: (add) => queryClient.setQueryData(libraryKeys.item(item), add),
+    onMutate: (add) => setCachedInLibrary(queryClient, item, add),
     onSuccess: (add) =>
       toast.success(
         add
@@ -56,11 +62,11 @@ export function LibraryButton({
           : `Removed ${name} from ${labels.toast}`,
       ),
     onError: (error, add) => {
-      queryClient.setQueryData(libraryKeys.item(item), !add);
+      setCachedInLibrary(queryClient, item, !add);
       toast.error(error.message);
     },
     onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: libraryKeys.all }),
+      queryClient.invalidateQueries({ queryKey: libraryKeys.ids }),
   });
 
   function handleClick() {
@@ -70,24 +76,28 @@ export function LibraryButton({
 
   const Icon =
     list === "READING_LIST" ? (added ? BookmarkCheck : BookmarkPlus) : Heart;
+  const label = added ? labels.added : labels.add;
   const loading = sessionPending || (signedIn && status.isPending);
 
   return (
     <>
       <Button
         type="button"
-        variant={added ? "secondary" : "default"}
+        size={iconOnly ? "icon-lg" : "default"}
+        variant={added !== iconOnly ? "secondary" : "default"}
         aria-pressed={added}
+        aria-label={iconOnly ? `${label}: ${name}` : undefined}
+        title={iconOnly ? label : undefined}
         disabled={loading}
         onClick={handleClick}
-        className={cn("w-fit", className)}
+        className={cn(!iconOnly && "w-fit", className)}
       >
-        {loading ? (
+        {loading && !iconOnly ? (
           <Loader2 className="animate-spin" />
         ) : (
           <Icon className={cn(added && list !== "READING_LIST" && "fill-current")} />
         )}
-        {added ? labels.added : labels.add}
+        {!iconOnly && label}
       </Button>
       <SignInDialog
         open={dialogOpen}
