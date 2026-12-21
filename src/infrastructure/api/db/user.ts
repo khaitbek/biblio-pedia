@@ -40,15 +40,20 @@ export class DrizzleUserRepository<TUser>
     payload: GetAllPayload,
   ): Promise<Result<PaginatedResponse<User & TUser>, string>> {
     return await ResultAsync.fromThrowable(async () => {
+      const where = and(
+        payload.search ? ilike(users.name, `%${payload.search}%`) : undefined,
+        payload.role?.length
+          ? arrayOverlaps(users.role, payload.role)
+          : undefined,
+      );
+
       const result = await db.query.users.findMany({
         limit: payload.limit,
         offset: payload.offset,
-        where: payload.search
-          ? ilike(users.name, `%${payload.search}%`)
-          : undefined,
-        orderBy: [desc(users.createdAt)],
+        where,
+        orderBy: [desc(users.createdAt), users.id],
       });
-      const count = await db.$count(users);
+      const count = await db.$count(users, where);
       const response: PaginatedResponse<User & TUser> = {
         data: result as unknown as (User & TUser)[],
         total: count,
@@ -201,12 +206,12 @@ export class DrizzleAuthorRepository<
         limit: payload.limit,
         offset: payload.offset,
         where,
-        orderBy: [desc(users.createdAt)],
+        orderBy: [desc(users.createdAt), users.id],
         with: {
           authoredBooks: true,
         },
       });
-      const count = await db.$count(users);
+      const count = await db.$count(users, where);
       const response: PaginatedResponse<User & AuthorUser> = {
         data: result as unknown as (User & AuthorUser)[],
         total: count,

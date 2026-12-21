@@ -20,6 +20,7 @@ interface DataTablePaginationProps<TData> {
   pageIndex: number
   pageSize: number
   pageCount: number
+  totalData: number
 }
 
 export function DataTablePagination<TData>({
@@ -27,6 +28,7 @@ export function DataTablePagination<TData>({
   pageIndex,
   pageSize,
   pageCount,
+  totalData,
 }: DataTablePaginationProps<TData>) {
   const canPreviousPage = pageIndex > 0
   const canNextPage = pageIndex < pageCount - 1
@@ -34,8 +36,7 @@ export function DataTablePagination<TData>({
   return (
     <div className="flex items-center justify-between px-2">
       <div className="flex-1 text-sm text-muted-foreground">
-        {table.getFilteredSelectedRowModel().rows.length} of{" "}
-        {table.getFilteredRowModel().rows.length} row(s) selected.
+        {totalData} {totalData === 1 ? "result" : "results"}
       </div>
       <div className="flex items-center space-x-6 lg:space-x-8">
         <div className="flex items-center space-x-2">

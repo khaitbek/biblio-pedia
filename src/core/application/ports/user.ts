@@ -6,6 +6,7 @@ export interface GetAllPayload {
   limit: number;
   offset: number;
   search?: string;
+  role?: User["role"];
   sortBy?: string;
   sortOrder?: "ASC" | "DESC";
 }

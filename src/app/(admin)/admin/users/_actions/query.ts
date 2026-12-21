@@ -12,8 +12,8 @@ export async function getAllUsers(query: {
 }) {
   const staff = await requireStaff();
   if (!staff.ok) throw new Error(staff.error);
-  const result = await userRepository.findByRole({
-    role: query.role ?? [],
+  const result = await userRepository.findAll({
+    role: query.role,
     limit: query.limit,
     offset: query.offset,
     search: query.search,
