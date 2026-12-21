@@ -7,6 +7,7 @@ export default defineConfig({
   schema: './src/infrastructure/api/db/schema.ts',
   out: './drizzle',
   dialect: 'postgresql',
+  tablesFilter: ['!pg_stat_statements', '!pg_stat_statements_info'],
   dbCredentials: {
     url: process.env.DATABASE_URL!,
   },
