@@ -36,12 +36,13 @@ export const LIBRARY_LIST_LABELS: Record<LibraryList, string> = {
   FAVOURITE_INFLUENCERS: "Favourite influencers",
 };
 
-export const READING_STATUSES = ["TO_READ", "READING"] as const;
+export const READING_STATUSES = ["TO_READ", "READING", "FINISHED"] as const;
 export type ReadingStatus = (typeof READING_STATUSES)[number];
 
 export const READING_STATUS_LABELS: Record<ReadingStatus, string> = {
   TO_READ: "To read",
   READING: "Reading",
+  FINISHED: "Finished",
 };
 
 export type ReadingListEntry = { book: BookSummary; status: ReadingStatus };

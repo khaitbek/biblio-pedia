@@ -105,7 +105,11 @@ export class DrizzleLibraryRepository implements LibraryRepository {
         .groupBy(readingListItems.status);
       const countOf = (status: ReadingStatus) =>
         rows.find((row) => row.status === status)?.count ?? 0;
-      return { TO_READ: countOf("TO_READ"), READING: countOf("READING") };
+      return {
+        TO_READ: countOf("TO_READ"),
+        READING: countOf("READING"),
+        FINISHED: countOf("FINISHED"),
+      };
     })().mapErr(toMessage("countReaders"));
   }
 

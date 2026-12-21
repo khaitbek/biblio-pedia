@@ -1,4 +1,4 @@
-import { Bookmark, BookOpen, ImageIcon } from "lucide-react";
+import { Bookmark, BookCheck, BookOpen, ImageIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -131,6 +131,15 @@ function Readers({ readers }: { readers: ReaderCounts }) {
         <span>
           <span className="font-medium text-foreground">{readers.READING}</span>{" "}
           reading
+        </span>
+      </li>
+      <li className="flex items-center gap-2">
+        <BookCheck className="size-4" />
+        <span>
+          <span className="font-medium text-foreground">
+            {readers.FINISHED}
+          </span>{" "}
+          finished
         </span>
       </li>
     </ul>
