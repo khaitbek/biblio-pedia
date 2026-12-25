@@ -50,6 +50,11 @@ import { RemoveFromLibraryUseCase } from "./core/use-cases/RemoveFromLibrary";
 import { SetReadingStatusUseCase } from "./core/use-cases/SetReadingStatus";
 import { GetReaderCountsUseCase } from "./core/use-cases/GetReaderCounts";
 import { GetMyLibraryUseCase } from "./core/use-cases/GetMyLibrary";
+import { DrizzleUserProfileRepository } from "./infrastructure/api/db/user-profile";
+import { GetMyProfileUseCase } from "./core/use-cases/GetMyProfile";
+import { GetSharedProfileUseCase } from "./core/use-cases/GetSharedProfile";
+import { UpdateMyProfileUseCase } from "./core/use-cases/UpdateMyProfile";
+import { SetProfileVisibilityUseCase } from "./core/use-cases/SetProfileVisibility";
 import { DrizzleReviewRepository } from "./infrastructure/api/db/review";
 import { GetReviewsUseCase } from "./core/use-cases/GetReviews";
 import { SaveReviewUseCase } from "./core/use-cases/SaveReview";
@@ -187,6 +192,25 @@ export const getReaderCountsUseCase = new GetReaderCountsUseCase(
 );
 export const getMyLibraryUseCase = new GetMyLibraryUseCase(
   libraryRepository,
+  sessionAdapter,
+);
+export const userProfileRepository = new DrizzleUserProfileRepository();
+export const getMyProfileUseCase = new GetMyProfileUseCase(
+  userProfileRepository,
+  sessionAdapter,
+);
+export const getSharedProfileUseCase = new GetSharedProfileUseCase(
+  userProfileRepository,
+  libraryRepository,
+  sessionAdapter,
+);
+export const updateMyProfileUseCase = new UpdateMyProfileUseCase(
+  userProfileRepository,
+  sessionAdapter,
+  uploadUserImageUseCase,
+);
+export const setProfileVisibilityUseCase = new SetProfileVisibilityUseCase(
+  userProfileRepository,
   sessionAdapter,
 );
 export const reviewRepository = new DrizzleReviewRepository();

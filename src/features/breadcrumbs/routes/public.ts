@@ -1,5 +1,5 @@
 import { getSectionLabels, PROFILE_SECTIONS } from "@/features/person-profile";
-import { getBookById, getPersonById } from "@/lib/queries";
+import { getBookById, getPersonById, getSharedProfile } from "@/lib/queries";
 import type { BreadcrumbRoute } from "../model/route";
 
 /** Breadcrumb labels for the public site, relative to "/". */
@@ -29,5 +29,12 @@ export const PUBLIC_BREADCRUMBS: readonly BreadcrumbRoute[] = [
   },
   { pattern: ["authors"], label: "Authors" },
   { pattern: ["influencers"], label: "Influencers" },
+  {
+    pattern: ["u", ":username"],
+    label: async ({ params }) =>
+      (await getSharedProfile(params.username))
+        .map((shared) => shared?.view.user.name)
+        .unwrapOr(null),
+  },
   { pattern: ["profile"], label: "Profile" },
 ];

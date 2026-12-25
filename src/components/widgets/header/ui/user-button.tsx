@@ -5,15 +5,18 @@ import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PersonAvatar } from "@/components/widgets/person-avatar";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { authClient } from "@/lib/auth-client";
 import { withNext } from "@/lib/safe-redirect";
 
 /** Avatar linking to the profile when signed in, otherwise a login button. */
 export function UserButton() {
   const pathname = usePathname();
+  const hydrated = useHydrated();
   const { data: session, isPending } = authClient.useSession();
 
-  if (isPending) return <Skeleton className="size-8 rounded-full" />;
+  if (!hydrated || isPending)
+    return <Skeleton className="size-8 rounded-full" />;
 
   if (!session)
     return (

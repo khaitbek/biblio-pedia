@@ -23,6 +23,7 @@ import {
   REVIEW_TARGET_KINDS,
 } from "@/core/domain/entities/review";
 import { type ImageCredit, USER_ROLES } from "@/core/domain/entities/user";
+import type { Gender } from "@/core/domain/entities/user-profile";
 
 export const roleEnum = pgEnum("user_role", USER_ROLES);
 export const favouriteKindEnum = pgEnum("favourite_kind", FAVOURITE_KINDS);
@@ -44,6 +45,23 @@ export const users = pgTable("users", {
   imageCredit: jsonb("image_credit").$type<ImageCredit>(),
   industry: text("industry"),
   role: roleEnum("role").array().notNull().default(sql`'{USER}'::user_role[]`),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .$onUpdate(() => /* @__PURE__ */ new Date())
+    .notNull(),
+});
+
+export const userProfiles = pgTable("user_profiles", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  username: text("username").notNull().unique(),
+  isPublic: boolean("is_public").notNull().default(false),
+  gender: text("gender").$type<Gender>(),
+  location: text("location"),
+  website: text("website"),
+  interests: text("interests"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()
@@ -165,6 +183,20 @@ export const readingListItems = pgTable(
   ],
 );
 
+export const favouriteBooks = pgTable(
+  "favourite_books",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    bookId: uuid("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.bookId] })],
+);
+
 /**
  * People a user marked as favourite. `kind` says in which capacity, since a
  * person can be both an author and an influencer.
@@ -251,6 +283,13 @@ export const readingListItemsRelations = relations(
     }),
   }),
 );
+
+export const favouriteBooksRelations = relations(favouriteBooks, ({ one }) => ({
+  book: one(books, {
+    fields: [favouriteBooks.bookId],
+    references: [books.id],
+  }),
+}));
 
 export const reviewsRelations = relations(reviews, ({ one }) => ({
   reviewer: one(users, {

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { LibraryItemRef } from "@/core/domain/entities/library";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { authClient, refreshClientSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import {
@@ -39,6 +40,7 @@ export function LibraryButton({
   const queryClient = useQueryClient();
   const { data: session, isPending: sessionPending } = authClient.useSession();
   const signedIn = Boolean(session?.user);
+  const hydrated = useHydrated();
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const status = useQuery({
@@ -46,7 +48,8 @@ export function LibraryButton({
     queryFn: () => getMyLibraryIds(),
     enabled: signedIn,
   });
-  const added = signedIn && Boolean(status.data?.[list].includes(targetId));
+  const added =
+    hydrated && signedIn && Boolean(status.data?.[list].includes(targetId));
 
   const toggle = useMutation({
     mutationFn: async (add: boolean) => {
@@ -77,7 +80,8 @@ export function LibraryButton({
   const Icon =
     list === "READING_LIST" ? (added ? BookmarkCheck : BookmarkPlus) : Heart;
   const label = added ? labels.added : labels.add;
-  const loading = sessionPending || (signedIn && status.isPending);
+  const loading =
+    !hydrated || sessionPending || (signedIn && status.isPending);
 
   return (
     <>

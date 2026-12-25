@@ -16,7 +16,12 @@ import {
 import { toPerson } from "@/core/domain/entities/person";
 import type { User } from "@/core/domain/entities/user";
 import { db } from ".";
-import { favouritePeople, readingListItems, recommendations } from "./schema";
+import {
+  favouriteBooks,
+  favouritePeople,
+  readingListItems,
+  recommendations,
+} from "./schema";
 
 const toMessage = (method: string) => (error: unknown) =>
   error instanceof Error
@@ -29,6 +34,19 @@ function readingListWhere({ userId, targetId }: LibraryCommand) {
     eq(readingListItems.bookId, targetId),
   );
 }
+
+function favouriteBookWhere({ userId, targetId }: LibraryCommand) {
+  return and(
+    eq(favouriteBooks.userId, userId),
+    eq(favouriteBooks.bookId, targetId),
+  );
+}
+
+const WITH_BOOK = {
+  book: {
+    with: { author: true, categories: { with: { category: true } } },
+  },
+} as const;
 
 function favouriteWhere(
   { userId, targetId }: LibraryCommand,
@@ -45,7 +63,12 @@ export class DrizzleLibraryRepository implements LibraryRepository {
   async add(command: LibraryCommand): Promise<Result<void, string>> {
     return ResultAsync.fromThrowable(async () => {
       const kind = favouriteKindOf(command.list);
-      if (kind === null) {
+      if (command.list === "FAVOURITE_BOOKS") {
+        await db
+          .insert(favouriteBooks)
+          .values({ userId: command.userId, bookId: command.targetId })
+          .onConflictDoNothing();
+      } else if (kind === null) {
         await db
           .insert(readingListItems)
           .values({ userId: command.userId, bookId: command.targetId })
@@ -66,7 +89,9 @@ export class DrizzleLibraryRepository implements LibraryRepository {
   async remove(command: LibraryCommand): Promise<Result<void, string>> {
     return ResultAsync.fromThrowable(async () => {
       const kind = favouriteKindOf(command.list);
-      if (kind === null)
+      if (command.list === "FAVOURITE_BOOKS")
+        await db.delete(favouriteBooks).where(favouriteBookWhere(command));
+      else if (kind === null)
         await db.delete(readingListItems).where(readingListWhere(command));
       else
         await db
@@ -115,11 +140,15 @@ export class DrizzleLibraryRepository implements LibraryRepository {
 
   async findIds(userId: string): Promise<Result<LibraryIds, string>> {
     return ResultAsync.fromThrowable(async () => {
-      const [books, people] = await Promise.all([
+      const [books, favourites, people] = await Promise.all([
         db
           .select({ id: readingListItems.bookId })
           .from(readingListItems)
           .where(eq(readingListItems.userId, userId)),
+        db
+          .select({ id: favouriteBooks.bookId })
+          .from(favouriteBooks)
+          .where(eq(favouriteBooks.userId, userId)),
         db
           .select({ id: favouritePeople.personId, kind: favouritePeople.kind })
           .from(favouritePeople)
@@ -127,6 +156,7 @@ export class DrizzleLibraryRepository implements LibraryRepository {
       ]);
       return {
         READING_LIST: books.map((row) => row.id),
+        FAVOURITE_BOOKS: favourites.map((row) => row.id),
         FAVOURITE_AUTHORS: people
           .filter((row) => row.kind === "AUTHOR")
           .map((row) => row.id),
@@ -139,18 +169,16 @@ export class DrizzleLibraryRepository implements LibraryRepository {
 
   async findAll(userId: string): Promise<Result<Library, string>> {
     return ResultAsync.fromThrowable(async () => {
-      const [books, people] = await Promise.all([
+      const [books, favourites, people] = await Promise.all([
         db.query.readingListItems.findMany({
           where: eq(readingListItems.userId, userId),
           orderBy: [desc(readingListItems.createdAt)],
-          with: {
-            book: {
-              with: {
-                author: true,
-                categories: { with: { category: true } },
-              },
-            },
-          },
+          with: WITH_BOOK,
+        }),
+        db.query.favouriteBooks.findMany({
+          where: eq(favouriteBooks.userId, userId),
+          orderBy: [desc(favouriteBooks.createdAt)],
+          with: WITH_BOOK,
         }),
         db.query.favouritePeople.findMany({
           where: eq(favouritePeople.userId, userId),
@@ -159,7 +187,7 @@ export class DrizzleLibraryRepository implements LibraryRepository {
         }),
       ]);
 
-      const bookIds = books.map((row) => row.bookId);
+      const bookIds = [...books, ...favourites].map((row) => row.bookId);
       const counts =
         bookIds.length === 0
           ? []
@@ -173,6 +201,13 @@ export class DrizzleLibraryRepository implements LibraryRepository {
               .groupBy(recommendations.bookId);
       const countByBook = new Map(counts.map((row) => [row.bookId, row.count]));
 
+      const toSummary = (book: (typeof books)[number]["book"]) =>
+        ({
+          ...book,
+          categories: book.categories.map((c) => c.category),
+          recommendationCount: countByBook.get(book.id) ?? 0,
+        }) as unknown as BookSummary;
+
       const toPeople = (kind: "AUTHOR" | "INFLUENCER") =>
         people
           .filter((row) => row.kind === kind)
@@ -181,12 +216,9 @@ export class DrizzleLibraryRepository implements LibraryRepository {
       return {
         readingList: books.map(({ book, status }) => ({
           status,
-          book: {
-            ...book,
-            categories: book.categories.map((c) => c.category),
-            recommendationCount: countByBook.get(book.id) ?? 0,
-          } as unknown as BookSummary,
+          book: toSummary(book),
         })),
+        favouriteBooks: favourites.map(({ book }) => toSummary(book)),
         favouriteAuthors: toPeople("AUTHOR"),
         favouriteInfluencers: toPeople("INFLUENCER"),
       };

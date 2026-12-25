@@ -9,6 +9,7 @@ import {
   setReadingStatusUseCase,
 } from "@/composition";
 import {
+  isBookList,
   LIBRARY_LISTS,
   type LibraryIds,
   type LibraryItemRef,
@@ -35,7 +36,7 @@ function parse(item: LibraryItemRef) {
 
 function revalidateItem({ list, targetId }: LibraryItemRef) {
   revalidatePath("/profile");
-  if (list === "READING_LIST") revalidatePath(`/books/${targetId}`);
+  if (isBookList(list)) revalidatePath(`/books/${targetId}`);
 }
 
 export async function addToLibrary(item: LibraryItemRef): Promise<ActionResult> {

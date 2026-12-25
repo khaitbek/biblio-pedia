@@ -18,9 +18,9 @@ import {
 import { useDebounce } from "@/hooks/use-debounce";
 import { cn } from "@/lib/utils";
 import { getSuggestions } from "../api/actions";
-import type { Suggestion, SuggestionsByList } from "../model/types";
+import type { OnboardingList, Suggestion, SuggestionsByList } from "../model/types";
 
-const STEPS: { list: LibraryList; title: string; description: string }[] = [
+const STEPS: { list: OnboardingList; title: string; description: string }[] = [
   {
     list: "READING_LIST",
     title: "Which books are on your mind?",
@@ -167,7 +167,7 @@ function StepPicker({
   selected,
   onToggle,
 }: {
-  list: LibraryList;
+  list: OnboardingList;
   initial: Suggestion[];
   selected: Set<string>;
   onToggle: (item: Suggestion) => void;

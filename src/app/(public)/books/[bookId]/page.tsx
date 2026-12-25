@@ -71,11 +71,18 @@ export default async function ({ params }: Props) {
             .unwrapOr(undefined)}
           readers={readers.unwrapOr(undefined)}
           actions={
-            <LibraryButton
-              list="READING_LIST"
-              targetId={book.id}
-              name={book.title}
-            />
+            <>
+              <LibraryButton
+                list="READING_LIST"
+                targetId={book.id}
+                name={book.title}
+              />
+              <LibraryButton
+                list="FAVOURITE_BOOKS"
+                targetId={book.id}
+                name={book.title}
+              />
+            </>
           }
         />
         <InfluencerMentionsWidget bookId={bookId} />

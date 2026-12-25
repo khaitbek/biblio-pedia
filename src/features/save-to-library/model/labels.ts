@@ -10,6 +10,11 @@ export const BUTTON_LABELS: Record<
     added: "In your Reading List",
     toast: "your Reading List",
   },
+  FAVOURITE_BOOKS: {
+    add: "Add to favourites",
+    added: "Favourite book",
+    toast: "your favourite books",
+  },
   FAVOURITE_AUTHORS: {
     add: "Mark as favourite author",
     added: "Favourite author",

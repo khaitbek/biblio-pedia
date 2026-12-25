@@ -10,4 +10,6 @@ export type Suggestion = {
   shape: "cover" | "portrait";
 };
 
-export type SuggestionsByList = Record<LibraryList, Suggestion[]>;
+export type OnboardingList = Exclude<LibraryList, "FAVOURITE_BOOKS">;
+
+export type SuggestionsByList = Record<OnboardingList, Suggestion[]>;

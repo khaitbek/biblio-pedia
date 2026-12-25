@@ -33,6 +33,7 @@ export default async function OnboardingPage({
       next={safeRedirectPath(next)}
       initialIds={ids.unwrapOr({
         READING_LIST: [],
+        FAVOURITE_BOOKS: [],
         FAVOURITE_AUTHORS: [],
         FAVOURITE_INFLUENCERS: [],
       })}
