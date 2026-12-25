@@ -3,6 +3,7 @@ import Link from "next/link";
 import { use } from "react";
 import { Influencer } from "@/components/widgets/influencer";
 import type { InfluencerWithRecommendationCount } from "@/core/domain/entities/influencer";
+import { FavouritePersonButtons } from "@/features/save-to-library";
 import { personHref } from "@/lib/routes";
 
 export function Influencers({
@@ -23,7 +24,7 @@ export function Influencers({
     // Two columns even on phones, so a screen shows several people, not one face.
     <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 sm:gap-6 md:grid-cols-4 xl:grid-cols-5">
       {influencers.map((influencer) => (
-        <li key={influencer.id}>
+        <li key={influencer.id} className="relative">
           <Link
             href={personHref(influencer.id)}
             className="group flex flex-col gap-2"
@@ -49,6 +50,7 @@ export function Influencers({
               </span>
             </div>
           </Link>
+          <FavouritePersonButtons person={influencer} kinds={["INFLUENCER"]} />
         </li>
       ))}
     </ul>

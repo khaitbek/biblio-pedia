@@ -167,14 +167,17 @@ function PeopleSection({
     >
       <AuthorsGrid>
         {people.map((person) => (
-          <div key={person.id} className="group relative">
-            <RemoveFromLibraryButton
-              list={list}
-              targetId={person.id}
-              name={person.name}
-            />
-            <PersonCard person={person} />
-          </div>
+          <PersonCard
+            key={person.id}
+            person={person}
+            action={
+              <RemoveFromLibraryButton
+                list={list}
+                targetId={person.id}
+                name={person.name}
+              />
+            }
+          />
         ))}
       </AuthorsGrid>
     </ListSection>

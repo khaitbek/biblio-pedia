@@ -8,6 +8,7 @@ import { AuthorsGrid } from "@/components/widgets/author/ui/grid";
 import { AuthorLoader } from "@/components/widgets/author/ui/loader";
 import { getTopAuthorsUseCase } from "@/composition";
 import type { AuthorUser, User } from "@/core/domain/entities/user";
+import { FavouritePersonButtons } from "@/features/save-to-library";
 import { Suspense, use } from "react";
 import { match } from "ts-pattern";
 import type { Result } from "neverthrow";
@@ -56,6 +57,7 @@ function Authors({
                   src={author.image}
                   alt={author.name}
                 />
+                <FavouritePersonButtons person={author} kinds={["AUTHOR"]} />
                 <AuthorContent>
                   <AuthorTitle className="text-[#2b659b] font-medium text-[22px] mb-3">
                     {author.name}

@@ -21,6 +21,7 @@ export function BookRecommendationsLoader({
             <div className="flex items-center gap-4">
               <Skeleton className="aspect-2/3 w-12 rounded-sm" />
               <Skeleton className="h-5 w-40" />
+              <Skeleton className="ml-auto size-9 shrink-0 rounded-full" />
             </div>
           )}
           <div className="flex flex-col gap-2 pl-8">

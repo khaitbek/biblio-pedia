@@ -8,6 +8,7 @@ import { PersonAvatar } from "@/components/widgets/person-avatar";
 import type { Book } from "@/core/domain/entities/book";
 import type { Recommendation } from "@/core/domain/entities/recommendation";
 import type { User } from "@/core/domain/entities/user";
+import { LibraryButton } from "@/features/save-to-library";
 import { personHref } from "@/lib/routes";
 import { sourceLabel } from "../lib/source";
 
@@ -47,22 +48,34 @@ export function BookRecommendation({
   return (
     <figure className="flex flex-col gap-5 rounded-2xl border bg-card p-6 transition-colors hover:border-foreground/20">
       {showBook && (
-        <Link href={bookHref} className="group flex items-center gap-4">
-          <div className="relative aspect-2/3 w-12 shrink-0 overflow-hidden rounded-sm bg-muted shadow-md ring-1 ring-foreground/10">
-            {book.coverImage && (
-              <Image
-                src={book.coverImage}
-                alt=""
-                fill
-                sizes="48px"
-                className="object-cover"
-              />
-            )}
-          </div>
-          <span className="font-semibold leading-snug underline-offset-4 group-hover:underline">
-            {book.title}
-          </span>
-        </Link>
+        <div className="flex items-center gap-4">
+          <Link
+            href={bookHref}
+            className="group flex min-w-0 items-center gap-4"
+          >
+            <div className="relative aspect-2/3 w-12 shrink-0 overflow-hidden rounded-sm bg-muted shadow-md ring-1 ring-foreground/10">
+              {book.coverImage && (
+                <Image
+                  src={book.coverImage}
+                  alt=""
+                  fill
+                  sizes="48px"
+                  className="object-cover"
+                />
+              )}
+            </div>
+            <span className="min-w-0 break-words font-semibold leading-snug underline-offset-4 group-hover:underline">
+              {book.title}
+            </span>
+          </Link>
+          <LibraryButton
+            list="READING_LIST"
+            targetId={book.id}
+            name={book.title}
+            iconOnly
+            className="ml-auto shrink-0 rounded-full"
+          />
+        </div>
       )}
 
       <blockquote className="relative pl-8">
