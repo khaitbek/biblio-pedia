@@ -7,6 +7,7 @@ import { getReaderCountsUseCase } from "@/composition";
 import type { Book } from "@/core/domain/entities/book";
 import { LibraryButton } from "@/features/save-to-library";
 import { UserReviews, UserReviewsLoader } from "@/features/user-reviews";
+import { toPlainText } from "@/lib/plain-text";
 import { getBookById as getBook, getBookRecommendations } from "@/lib/queries";
 
 type Props = {
@@ -19,16 +20,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { bookId } = await params;
   const book = await getBook(bookId);
   if (!book) return {};
+  const description = toPlainText(book.description);
 
   return {
     title: book.title,
     description:
-      book.description ||
+      description ||
       `Discover why ${book.title} by ${book.author?.name ?? "Unknown"} is recommended by top influencers.`,
     openGraph: {
       title: book.title,
       description:
-        book.description ||
+        description ||
         `Discover why ${book.title} is recommended by top influencers.`,
       images: book.coverImage
         ? [
@@ -43,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       title: book.title,
       description:
-        book.description ||
+        description ||
         `Discover why ${book.title} is recommended by top influencers.`,
       images: book.coverImage ? [book.coverImage] : undefined,
     },

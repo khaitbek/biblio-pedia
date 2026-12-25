@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { ExpandableText } from "@/components/ui/expandable-text";
+import { RichText } from "@/components/ui/rich-text";
 import { PersonAvatar } from "@/components/widgets/person-avatar";
 import type { Book } from "@/core/domain/entities/book";
 import type { ReaderCounts } from "@/core/domain/entities/library";
@@ -107,7 +108,7 @@ export function Widget({
               lines={6}
               className="max-w-prose leading-relaxed text-foreground/80"
             >
-              <p>{book.description}</p>
+              <RichText>{book.description}</RichText>
             </ExpandableText>
           )}
         </div>
